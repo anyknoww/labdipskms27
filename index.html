@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Dip Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d6dae1;--hd:#d9dce1;--pri:#3b5bdb}
+@media(prefers-color-scheme:dark){:root{--bg:#15181d;--card:#1e2229;--tx:#e6e9ef;--mut:#9aa3b2;--bd:#343b47;--hd:#2c333e;--pri:#7c9bff}}
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:8px 14px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+h1{font-size:15px;margin:0 10px 0 0}button,input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button.p{background:var(--pri);color:#fff;border-color:var(--pri)}.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{padding:12px 14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.g label{font-size:11px;color:var(--mut);display:block}.g input,.g select,.g textarea{width:100%}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.mut{color:var(--mut)}.hid{display:none}
+.wrap{overflow:auto;max-height:68vh;border:1px solid var(--bd);border-radius:6px;background:var(--card)}
+table{border-collapse:collapse;width:100%}th,td{padding:4px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;text-align:left;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:var(--hd);font-size:11px;z-index:1}tbody tr:nth-child(even) td{background:rgba(128,128,128,.07)}tr:hover td{background:rgba(90,120,220,.14)!important}
+tr.dl td{color:#a6a6a6;text-decoration:line-through}.ms{background:#e4dfec!important;color:#5b3f8c;font-weight:600}
+dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);max-width:900px;width:95%}
+.sg{display:flex;flex-wrap:wrap;gap:4px}.sg label{border:1px solid var(--bd);border-radius:12px;padding:2px 8px;cursor:pointer;color:var(--tx)}
+#prev{background:#fff;color:#000;padding:10px;border:1px solid var(--bd);overflow:auto}textarea.t{width:100%;font:12px ui-monospace,Consolas,monospace}
+#pa{display:none}@media print{body>*:not(#pa){display:none!important}#pa{display:block!important;background:#fff;color:#000}.pg{page-break-after:always;padding:10mm}}
+</style></head><body>
+<header><h1>🧪 Lab Dip Tracker</h1>
+<span class="tabs"><button id="t1" class="on" onclick="tab(1)">A · Data</button><button id="t2" onclick="tab(2)">C · Email submission</button><button id="t3" onclick="tab(3)">B · Form submission</button></span>
+<span style="flex:1"></span><button class="p" onclick="openEdit(null)">+ Thêm</button>
+<button onclick="$('imp').click()">Nhập Excel</button><input type="file" id="imp" class="hid" accept=".xlsx,.xlsm">
+<button class="p" onclick="expX(false)">⬇ Xuất Excel (tất cả)</button><button onclick="expX(true)">Xuất Excel (đang lọc)</button>
+<button onclick="bk()">Backup</button><button onclick="$('rs').click()">Restore</button><input type="file" id="rs" class="hid" accept=".json"></header>
+<main>
+<section id="p1"><div class="card"><div class="g">
+<div><label>ITEM / ARTICLE (lọc trước)</label><input id="qi" oninput="draw()" placeholder="vd: 250709"></div>
+<div><label>COLOR (lọc tiếp trong ITEM)</label><input id="qc" list="dc" oninput="draw()"><datalist id="dc"></datalist></div>
+<div><label>SIK / HIK (độc lập hoặc kết hợp)</label><input id="qs" oninput="draw()" placeholder="vd: SIK2512"></div>
+<div><label>FINAL APPROVED</label><select id="qf" onchange="draw()"></select></div></div>
+<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><span class="mut" id="cnt"></span></div></div>
+<div class="wrap"><table id="tb"></table></div></section>
+<section id="p2" class="hid"><div class="card"><b>Bảng gửi buyer theo AWB#</b>
+<div class="bar"><input id="awb" list="da" placeholder="Nhập AWB# (1Z…)" style="min-width:260px;background:#fff8dc;color:#000" oninput="prevC()"><datalist id="da"></datalist>
+<label><input type="checkbox" id="wc" checked onchange="prevC()"> hiện cột COLOR</label><button class="p" onclick="copyC()">📋 Copy dán Outlook</button><span id="cm" class="mut"></span></div></div><div id="prev"></div></section>
+<section id="p3" class="hid"><div class="card"><b>Form submission (1 trang / 1 dòng)</b> — dùng các dòng đã tick ở tab A, hoặc toàn bộ kết quả lọc. Key: <span class="mut" id="keys"></span>
+<textarea class="t" id="tpl" rows="11" oninput="localStorage.ldtpl=this.value"></textarea>
+<div class="bar"><button class="p" onclick="printT()">🖨 In / Lưu PDF</button><button onclick="resetT()">Mẫu mặc định</button></div></div></section>
+</main>
+<dialog id="dlg"><div id="fg" class="g"></div><div class="bar" style="justify-content:flex-end"><button id="del" onclick="del()">Xoá</button><button onclick="dlg.close()">Đóng</button><button class="p" onclick="save()">Lưu</button></div></dialog>
+<div id="pa"></div>
+<script>
+const $=i=>document.getElementById(i);
+const F=[["season","SEASON",16],["collection","COLLECTION",32],["reqtime","REQUEST TIME",13,"d"],["article","ARTICLE",22],["cc","CC TYPE",11],["color","COLOR (STND)",30],["sik","SIK/HIK",14],["stdna","COLOR STND AVAILABLE",13],["reqlab","REQUEST TO LAB",13,"d"],["reclab","RECEIVE FROM LAB",13,"d"],["s1","1st Status",18],["d1","1st Sent Date",13,"d"],["awb1","1st AWB#",21],["eta1","1st ETA",12,"d"],["c1","1st Comment",40],["s2","2nd Status",18],["d2","2nd Sent Date",13,"d"],["awb2","2nd AWB#",21],["eta2","2nd ETA",12,"d"],["c2","2nd Comment",36],["final","FINAL APPROVED",20],["note","NOTE (old STATUS)",46],["del","DELETE",9]];
+const SEAS=[];[26,27,28].forEach(y=>[1,2,3,4].forEach(q=>SEAS.push("Q"+q+y)));
+const LST={cc:["SOLID","HEATHER","PRINT"],stdna:["NO"],s1:["WAITING GREIGE","LAB IN PROGRESS","SUBMITTED","REJECT"],s2:["RECEIVE REJECT","LAB IN PROGRESS","SUBMITTED"],final:["MARGINAL APPROVED","APPROVED","DROPPED","REJECT"]};
+const COL={s1:{"WAITING GREIGE":["FFE699"],"LAB IN PROGRESS":["BDD7EE"],"SUBMITTED":["C6E0B4"],"REJECT":["F4B6B6"]},s2:{"RECEIVE REJECT":["F8CBAD"],"LAB IN PROGRESS":["BDD7EE"],"SUBMITTED":["C6E0B4"]},final:{"MARGINAL APPROVED":["FFF2B3"],"APPROVED":["A9D18E"],"DROPPED":["D0D0D0"],"REJECT":["F4B6B6"]},stdna:{NO:["FF9B9B","9C0006"]}};
+let D=[];try{D=JSON.parse(localStorage.ld2||"[]")}catch(e){}
+let sel=new Set(),cur=null,view=[];
+const persist=()=>{try{localStorage.ld2=JSON.stringify(D)}catch(e){alert("Không lưu được vào trình duyệt – hãy bấm Backup")}};
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=v=>/^\d{4}-\d\d-\d\d/.test(v||"")?v.slice(5,7)+"/"+v.slice(8,10)+"/"+v.slice(0,4):(v||"");
+const show=(f,v)=>f[3]=="d"?fd(v):v;
+const match=(v,q)=>{const t=norm(q).split(/\s+/).filter(Boolean);const n=norm(v);return t.every(x=>n.includes(x))};
+function tab(n){[1,2,3].forEach(i=>{$("p"+i).classList.toggle("hid",i!=n);$("t"+i).classList.toggle("on",i==n)});if(n==2)prevC();if(n==3)$("tpl").value=localStorage.ldtpl||defT()}
+function draw(){
+ const qi=$("qi").value,qc=$("qc").value,qs=$("qs").value,qf=$("qf").value,sd=$("sd").checked;
+ const bi=D.filter(r=>match(r.article,qi)&&(sd||r.del!="O"));
+ $("dc").innerHTML=[...new Set(bi.map(r=>r.color).filter(Boolean))].slice(0,80).map(c=>`<option value="${esc(c)}">`).join("");
+ view=bi.filter(r=>match(r.color,qc)&&match(r.sik,qs)&&(!qf||r.final==qf));
+ $("tb").innerHTML="<thead><tr><th></th><th></th>"+F.map(f=>`<th>${f[1]}</th>`).join("")+"</tr></thead><tbody>"+view.slice(0,600).map(r=>`<tr class="${r.del=="O"?"dl":""}"><td><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="this.checked?sel.add('${r.id}'):sel.delete('${r.id}')"></td><td><button onclick="openEdit('${r.id}')">Sửa</button></td>`+F.map(f=>{const c=COL[f[0]]?.[r[f[0]]];const st=c?` style="background:#${c[0]};color:#${c[1]||"1f2937"}"`:"";const ms=f[0]=="season"&&(r.season||"").includes(",")?' class="ms"':"";return `<td${st}${ms} title="${esc(r[f[0]])}">${esc(show(f,r[f[0]]))}</td>`}).join("")+"</tr>").join("")+"</tbody>";
+ $("cnt").textContent=`${view.length}/${D.length} dòng`+(view.length>600?" (hiện 600 dòng đầu)":"");
+}
+function clr(){["qi","qc","qs","qf"].forEach(i=>$(i).value="");draw()}
+const rows=()=>{const s=D.filter(r=>sel.has(r.id));return s.length?s:view};
+// ---- thêm/sửa
+function openEdit(id){cur=id;const r=id?D.find(x=>x.id==id):{};
+ $("fg").innerHTML=F.map(f=>{const k=f[0],v=r[k]||"";let h;
+  if(k=="season"){const have=v.split(/,\s*/);h=`<div class="sg" id="f_season">${SEAS.map(s=>`<label><input type="checkbox" value="${s}" ${have.includes(s)?"checked":""}> ${s}</label>`).join("")}</div>`}
+  else if(LST[k])h=`<select id="f_${k}"><option></option>${LST[k].map(o=>`<option ${o==v?"selected":""}>${o}</option>`).join("")}</select>`;
+  else if(f[3]=="d")h=`<input type="date" id="f_${k}" value="${v}">`;
+  else if(k=="c1"||k=="c2"||k=="note")h=`<textarea id="f_${k}" rows="2">${esc(v)}</textarea>`;
+  else if(k=="del")h=`<select id="f_del"><option></option><option ${v=="O"?"selected":""}>O</option></select>`;
+  else h=`<input id="f_${k}" value="${esc(v)}">`;
+  return `<div style="${k=="season"?"grid-column:1/-1":""}"><label>${f[1]}</label>${h}</div>`}).join("");
+ $("del").style.display=id?"":"none";$("dlg").showModal()}
+function save(){const o={};F.forEach(f=>{const k=f[0];o[k]=k=="season"?[...document.querySelectorAll("#f_season input:checked")].map(i=>i.value).join(", "):$("f_"+k).value.trim()});
+ if(cur)Object.assign(D.find(x=>x.id==cur),o);else{o.id="r"+Date.now()+Math.random().toString(36).slice(2,5);D.unshift(o)}
+ persist();$("dlg").close();draw()}
+function del(){if(confirm("Xoá hẳn dòng này? (muốn giữ lại thì đặt cột DELETE = O)")){D=D.filter(x=>x.id!=cur);persist();$("dlg").close();draw()}}
+// ---- C: email theo AWB
+function crows(){const a=$("awb").value.trim().toLowerCase();if(!a)return[];const out=[];
+ D.forEach(r=>{[["1","1st"],["2","2nd"]].forEach(([n,l])=>{if((r["awb"+n]||"").toLowerCase()==a)out.push({season:r.season,collection:r.collection,article:r.article,color:r.color,sub:l,awb:r["awb"+n],eta:r["eta"+n],sent:r["d"+n]})})});
+ if($("wc").checked)return out;const seen=new Set();return out.filter(o=>{const k=[o.season,o.collection,o.article,o.sub].join("|");if(seen.has(k))return false;seen.add(k);return true})}
+function prevC(){$("da").innerHTML=[...new Set(D.flatMap(r=>[r.awb1,r.awb2]).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join("");
+ const wc=$("wc").checked,cols=[["season","SEASON"],["collection","COLLECTION"],["article","ARTICLE"],...(wc?[["color","COLOR"]]:[]),["sub","SUBMISSION"],["awb","AWB#"],["eta","ETA"],["sent","SENT DATE"]];
+ const st="border:1px solid #999;padding:4px 8px;font:12px Calibri,Arial";const rs=crows();
+ $("prev").innerHTML=rs.length?`<table style="border-collapse:collapse"><tr>${cols.map(c=>`<th style="${st};background:#d9dce1">${c[1]}</th>`).join("")}</tr>${rs.map((o,i)=>`<tr>${cols.map(c=>`<td style="${st};${i%2?"background:#f2f2f2":""}">${esc(c[0]=="eta"||c[0]=="sent"?fd(o[c[0]]):o[c[0]])}</td>`).join("")}</tr>`).join("")}</table>`:`<i>${$("awb").value?"Không tìm thấy AWB này.":"Nhập AWB# để tạo bảng."}</i>`}
+function copyC(){prevC();const t=$("prev").querySelector("table");if(!t)return;const r=document.createRange();r.selectNode(t);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand("copy")}catch(e){}s.removeAllRanges();$("cm").textContent=ok?"✔ Đã copy – dán vào Outlook (Ctrl+V)":"Không copy được – bôi đen bảng rồi Ctrl+C"}
+// ---- B: template
+const defT=()=>`<div style="font:14px Arial"><h2 style="text-align:center">LAB DIP SUBMISSION</h2>
+<table style="width:100%;border-collapse:collapse" border="1" cellpadding="8">
+<tr><td width="30%"><b>Season</b></td><td>{{season}}</td></tr><tr><td><b>Collection</b></td><td>{{collection}}</td></tr>
+<tr><td><b>Article</b></td><td>{{article}}</td></tr><tr><td><b>Color</b></td><td>{{color}}</td></tr>
+<tr><td><b>SIK/HIK</b></td><td>{{sik}}</td></tr><tr><td><b>CC type</b></td><td>{{cc}}</td></tr></table></div>`;
+function resetT(){localStorage.ldtpl=defT();$("tpl").value=defT()}
+function printT(){const rs=rows();if(!rs.length)return alert("Chưa có dòng nào");const t=$("tpl").value||defT();
+ $("pa").innerHTML=rs.map(r=>`<div class="pg">${t.replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(r[k]??""))}</div>`).join("");print()}
+// ---- Excel nhập/xuất
+const iso=d=>d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
+$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());const ws=wb.getWorksheet("A_LD Data")||wb.getWorksheet("2027")||wb.worksheets[0];
+ const m={};ws.getRow(1).eachCell((c,i)=>{const h=norm(String(c.text||"")).replace(/\W/g,"");const f2=F.find(x=>norm(x[1]).replace(/\W/g,"")==h||(h=="noteoldstatus"&&x[0]=="note"));if(f2)m[i]=f2[0]});
+ const add=[];ws.eachRow((row,n)=>{if(n==1)return;const r={id:"r"+Date.now()+Math.random().toString(36).slice(2,6)};F.forEach(f=>r[f[0]]="");
+  for(const i in m){const c=row.getCell(+i);let v=c.value;v=v instanceof Date?iso(v):(v&&typeof v=="object"?c.text:(v??""));r[m[i]]=String(v).trim()}
+  if(r.article||r.color)add.push(r)});
+ if(add.length&&confirm(`Đọc được ${add.length} dòng. OK = THÊM vào dữ liệu hiện có (Cancel = huỷ).`)){D=add.concat(D);persist();draw()}
+ }catch(er){alert("Không đọc được file: "+er.message)}e.target.value=""};
+async function expX(onlyView){const rs=onlyView?view:D.filter(r=>r.del!="O");if(!rs.length)return alert("Không có dòng nào để xuất");
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("LD Data",{views:[{state:"frozen",xSplit:4,ySplit:1}]});
+ const bd={style:"thin",color:{argb:"FFD0D4DA"}},B={top:bd,left:bd,bottom:bd,right:bd};
+ ws.columns=F.map(f=>({header:f[1],key:f[0],width:f[2]}));
+ const h=ws.getRow(1);h.height=30;h.eachCell(c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFD9DCE1"}};c.font={bold:true,color:{argb:"FF333F50"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border=B});
+ rs.forEach((r,i)=>{const o={};F.forEach(f=>o[f[0]]=f[3]=="d"?(r[f[0]]?new Date(r[f[0]]+"T00:00:00Z"):null):r[f[0]]||"");const row=ws.addRow(o);
+  F.forEach((f,j)=>{const c=row.getCell(j+1);c.border=B;if(f[3]=="d"){c.numFmt="mm/dd/yyyy";c.alignment={horizontal:"center"}}
+   if(i%2)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF5F5F5"}};
+   const k=COL[f[0]]?.[r[f[0]]];if(k){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF"+k[0]}};c.font={color:{argb:"FF"+(k[1]||"1F2937")},bold:f[0]=="stdna"}}
+   if(f[0]=="season"&&(r.season||"").includes(","))c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE4DFEC"}};
+   if(r.del=="O")c.font={color:{argb:"FFA6A6A6"},strike:true}})});
+ ws.autoFilter={from:{row:1,column:1},to:{row:1,column:F.length}};
+ const b=await wb.xlsx.writeBuffer(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([b]));a.download="LD_Data_"+new Date().toISOString().slice(0,10)+".xlsx";a.click()}
+function bk(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="labdip_backup_"+new Date().toISOString().slice(0,10)+".json";a.click()}
+$("rs").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(Array.isArray(x)&&confirm("Ghi đè toàn bộ dữ liệu hiện tại bằng backup?")){D=x;persist();draw()}}catch(er){alert("File không hợp lệ")}});e.target.value=""};
+$("qf").innerHTML='<option value="">Tất cả</option>'+LST.final.map(o=>`<option>${o}</option>`).join("");
+$("keys").textContent=F.map(f=>f[0]).join(", ");
+draw();
+</script></body></html>
