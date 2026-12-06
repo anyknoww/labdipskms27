@@ -523,14 +523,14 @@ header h1{margin-right:10px!important}
 </section>
 <section id="p3" class="hid">
 <!-- Collapsible section pattern: to add another section, copy one .ps block, give it a new id (psN / psNb), title and table body. -->
-<div class="ps" id="ps1">
- <button type="button" class="ps-head" aria-expanded="false" aria-controls="ps1b" onclick="psToggle('ps1')">
+<div class="ps open" id="ps1">
+ <button type="button" class="ps-head" aria-expanded="true" aria-controls="ps1b" onclick="psToggle('ps1')">
   <span class="ps-title">BUYER ON HAND / REVIEWING</span>
   <span class="ps-sub">Latest submission per item + color · last 30 days</span>
   <span class="ps-badge" id="pcnt" title="Pending">0</span>
   <span class="ps-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
  </button>
- <div class="ps-body" id="ps1b" inert><div class="ps-inner"><div class="wrap"><table id="pt"><thead><tr><th>SENT DATE</th><th class="pd">DAYS PENDING</th><th>SUBMISSION</th><th>ITEM</th><th>COLOR</th><th>AWB</th><th class="pc">RCVD COMMENT DATE</th></tr></thead><tbody id="ptb"></tbody></table></div></div></div>
+ <div class="ps-body" id="ps1b"><div class="ps-inner"><div class="wrap"><table id="pt"><thead><tr><th>SENT DATE</th><th class="pd">DAYS PENDING</th><th>SUBMISSION</th><th>ITEM</th><th>COLOR</th><th>CC TYPE</th><th>AWB</th><th class="pc">RECVD COMMENT</th></tr></thead><tbody id="ptb"></tbody></table></div></div></div>
 </div>
 </section>
 
@@ -618,11 +618,17 @@ function dayOK(d,q){q=q.trim();if(!q)return true;let m=q.match(/^(<=|>=|<|>|=)?\
 let pDay="";
 const PDK="ld_pending_done";let PDONE={};try{PDONE=JSON.parse(localStorage.getItem(PDK)||"{}")||{}}catch(e){PDONE={}}
 const pkey=c=>[norm(c.item).replace(/\s+/g," ").trim(),norm(c.color).replace(/\s+/g," ").trim(),c.sent,c.n].join("|"); // one checkbox per ITEM + COLOR + submission (a new submission starts unchecked)
+const PCH=[["#e3f1e7","#1f6b3d"],["#fdeed5","#8a5a0c"],["#e1ecfb","#27508f"],["#f1e6f8","#6a3d94"],["#fbe6e9","#9c3347"],["#dff3f3","#1d6b6b"],["#f3efd9","#7a6a14"],["#e9e7f9","#4a46a0"],["#fde7dc","#9a4b21"],["#e6eef2","#42606f"]]; // subtle pastel chip pairs [bg, text]
+const PCC={SOLID:["#e8eefb","#2f4f8f"],HEATHER:["#efe7f8","#6b3fa0"],PRINT:["#fde9ec","#a33a50"]};
+const pchip=(t,c)=>t?`<span class="pchip" style="background:${c[0]};color:${c[1]}">${esc(t)}</span>`:"";
+const phash=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 function renderPending(flip,focusKey){const tb=$("ptb");if(!tb)return;
- const all=pendingRows().map(r=>(r.k=pkey(r),r.done=!!PDONE[r.k],r));
+ const all=pendingRows().map(r=>(r.k=pkey(r),r.done=!!PDONE[r.k],r.cc=ccn((D[r.idx]||{}).cc),r));
+ const am=new Map();all.forEach(r=>{const a=String(r.awb).trim().toUpperCase();if(a&&!am.has(a))am.set(a,am.size)}); // same AWB => same chip colour
+ const awbC=a=>PCH[am.get(String(a).trim().toUpperCase())%PCH.length],ccC=c=>PCC[c]||PCH[phash(c)%PCH.length];
  const rs=[...all.filter(r=>!r.done),...all.filter(r=>r.done)]; // unchecked first, checked last; original order kept inside each group
  const before={};if(flip)tb.querySelectorAll("tr[data-k]").forEach(tr=>before[tr.dataset.k]=tr.getBoundingClientRect().top);
- tb.innerHTML=rs.map(r=>`<tr data-k="${esc(r.k)}" class="${r.done?"done":""}${flip&&r.k===focusKey?" flash":""}"><td>${fd(r.sent)}</td>${r.done?'<td class="pd ok">COMPLETED</td>':`<td class="pd" style="background:${pdays(r.days)}">${r.days}</td>`}<td>${["1st","2nd","3rd"][r.n-1]}</td><td>${esc(r.item)}</td><td>${esc(r.color)}</td><td>${esc(r.awb)}</td><td class="pc"><input type="checkbox" class="pck" data-k="${esc(r.k)}" ${r.done?"checked":""} onchange="pdToggle(this.dataset.k,this.checked)" aria-label="Mark as received"></td></tr>`).join("")||'<tr><td colspan="7" class="mut" style="text-align:center;padding:18px">No pending Lab Dips.</td></tr>';
+ tb.innerHTML=rs.map(r=>`<tr data-k="${esc(r.k)}" class="${r.done?"done":""}${flip&&r.k===focusKey?" flash":""}"><td class="dt">${fd(r.sent)}</td><td class="pd">${r.done?'<span class="ppill ok">COMPLETED</span>':`<span class="ppill" style="background:${pdays(r.days)}">${r.days}</span>`}</td><td>${["1st","2nd","3rd"][r.n-1]}</td><td>${esc(r.item)}</td><td>${esc(r.color)}</td><td>${pchip(r.cc,ccC(r.cc))}</td><td>${pchip(String(r.awb).trim(),String(r.awb).trim()?awbC(r.awb):null)}</td><td class="pc"><input type="checkbox" class="pck" data-k="${esc(r.k)}" ${r.done?"checked":""} onchange="pdToggle(this.dataset.k,this.checked)" aria-label="Mark as received"></td></tr>`).join("")||'<tr><td colspan="8" class="mut" style="text-align:center;padding:18px">No pending Lab Dips.</td></tr>';
  const open=all.filter(r=>!r.done).length;$("pcnt").textContent=open;$("pcnt").title=open+" pending · "+(all.length-open)+" completed";
  if(flip){
   if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
@@ -757,7 +763,7 @@ header>button:not(.action-btn):not(.p):hover,header>button.p:not(.action-btn):ho
 /* LD Pending – collapsible sections (reusable .ps pattern) */
 #p3 .ps{position:relative;background:#fff;border:1px solid #e3e6ea;border-radius:12px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 2px rgba(60,64,67,.05);transition:box-shadow .2s,border-color .2s}
 #p3 .ps::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#1a73e8;opacity:.35;transition:opacity .2s}
-#p3 .ps.open{box-shadow:0 2px 10px rgba(60,64,67,.09);border-color:#d5dce6}
+#p3 .ps.open{box-shadow:0 2px 10px rgba(60,64,67,.07);border-color:#d5dce6}
 #p3 .ps.open::before,#p3 .ps:hover::before{opacity:1}
 #p3 .ps-head{width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 18px;border:0;border-radius:0;background:transparent;color:#202124;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
 #p3 .ps-head:hover{background:#f6f9fe}
@@ -773,27 +779,31 @@ header>button:not(.action-btn):not(.p):hover,header>button.p:not(.action-btn):ho
 #p3 .ps.open .ps-body{grid-template-rows:1fr}
 #p3 .ps-inner{overflow:hidden;min-height:0}
 #p3 .ps.open .ps-body .wrap{box-shadow:inset 0 1px 0 #edf0f2}
-#p3 .ps-body .wrap{border:0;border-radius:0;box-shadow:none;min-height:0;max-height:min(58vh,560px);background:#fff}
-#pt{border-collapse:separate;border-spacing:0;font-size:12.5px}
-#pt th{position:sticky;top:0;z-index:2;background:#fafbfc;color:#6b7280;font-size:10.5px;font-weight:600;letter-spacing:.06em;padding:8px 14px;border-bottom:1px solid #e3e6ea;text-align:left;white-space:nowrap}
-#pt tbody td{background:#fff;padding:7px 14px;border-bottom:1px solid #f0f2f4;color:#202124;transition:background .12s,color .2s}
+#p3 .ps-body .wrap{border:0;border-radius:0;min-height:0;max-height:min(58vh,560px);background:#fff}
+/* table: light, low-contrast, easy to scan */
+#pt{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%}
+#pt th{position:sticky;top:0;z-index:2;background:#f8fafc;color:#7b8794;font-size:10.5px;font-weight:600;letter-spacing:.05em;padding:8px 14px;border-bottom:1px solid #e9edf2;text-align:left;white-space:nowrap}
+#pt tbody td{background:#fff;padding:6px 14px;border-bottom:1px solid #f1f4f7;color:#2a3342;vertical-align:middle;transition:background .12s,color .2s}
 #pt tbody tr:last-child td{border-bottom:0}
-#pt tbody tr:hover td:not(.pd){background:#f6f9fe}
+#pt tbody tr:hover td{background:#f8fafd}
+#pt td.dt{color:#5f6b7a;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pt th.pd,#pt th.pc,#pt td.pd,#pt td.pc{text-align:center}
-#pt td.pd{min-width:104px;font-weight:600;font-size:12px;color:#3c4043}
-#pt td.pd.ok{background:#dcf3e3!important;color:#1e6b3a;font-size:10.5px;letter-spacing:.06em}
+#pt td.pd{min-width:104px}
+#pt .ppill{display:inline-block;min-width:34px;padding:1px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:#4a4f57;text-align:center;font-variant-numeric:tabular-nums}
+#pt .ppill.ok{background:#dcf3e3;color:#1e6b3a;font-size:10px;letter-spacing:.06em}
+#pt .pchip{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
 #pt td.pc{width:1%}
-#pt tbody tr.done td:not(.pd){color:#8a9099}
-#pt .pck{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:0;border:1.6px solid #9aa3b0;border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle;display:inline-grid;place-content:center;transition:background .15s,border-color .15s,box-shadow .15s}
+#pt tbody tr.done td{color:#9aa3af}
+#pt tbody tr.done .pchip{opacity:.55}
+#pt .pck{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1.5px solid #b3bcc8;border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle;display:inline-grid;place-content:center;transition:background .15s,border-color .15s,box-shadow .15s}
 #pt .pck:hover{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.12)}
 #pt .pck:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}
 #pt .pck:checked{background:#34a853;border-color:#34a853}
 #pt .pck:checked::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
-#pt tbody tr.flash td:not(.pd){animation:pflash .9s ease-out}
-@keyframes pflash{from{background-color:#d7e6fd}}
+#pt tbody tr.flash td{animation:pflash .9s ease-out}
+@keyframes pflash{from{background-color:#e6effd}}
 @media(max-width:700px){#p3 .ps-sub{display:none}}
 @media(prefers-reduced-motion:reduce){#p3 .ps-body,#p3 .ps-chev{transition:none}#pt tbody tr.flash td{animation:none}}
-
 /* Send Mail */
 #p2 .sm-bar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 #p2 .sm-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dadce0;border-radius:999px;padding:3px 6px 3px 16px;box-shadow:0 1px 2px rgba(60,64,67,.05);transition:border-color .15s,box-shadow .15s}
