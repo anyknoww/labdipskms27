@@ -65,10 +65,36 @@ dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);colo
 #tb th.sk{box-shadow:1px 0 0 var(--bd)}
 #tb td.sk{box-shadow:1px 0 0 var(--bd)}
 @media(max-width:760px){.bar .zoomctl{margin-left:0!important;width:100%;justify-content:flex-end}}
+
+/* Refined controls and compact layout */
+#p1 .g{grid-template-columns:minmax(210px,1.35fr) minmax(230px,1.5fr) minmax(165px,1fr) minmax(112px,.62fr) minmax(165px,1fr);align-items:end}
+#p1 .search-field input,#p1 .search-field select{min-width:0;width:100%;height:36px}
+#p1 .search-field:nth-child(4){max-width:145px}
+#p1 .search-field:nth-child(4):before{content:'⌕'}
+#fg .field.season{padding:6px 9px;background:transparent;border:1px solid var(--bd)}
+#fg .field.season label{font-size:10px;margin-bottom:4px}
+#fg .field.season .sg{gap:3px}
+#fg .field.season .sg label{font-size:10px;padding:1px 6px;border-radius:7px;background:var(--band)}
+#fg .field.season input{min-height:0;width:auto;padding:0;margin:0 3px 0 0}
+.zoomctl{gap:5px!important}
+.zoomctl button{border:0;background:transparent;color:var(--mut);min-width:20px;padding:2px 4px;font-size:12px}
+.zoomctl button:hover{color:#ff7a59;background:rgba(255,122,89,.08)}
+.zoomctl input[type=range]{appearance:none;-webkit-appearance:none;width:72px!important;height:14px;background:transparent;cursor:pointer}
+.zoomctl input[type=range]::-webkit-slider-runnable-track{height:2px;background:#d8dee5;border-radius:4px}
+.zoomctl input[type=range]::-moz-range-track{height:2px;background:#d8dee5;border-radius:4px}
+.zoomctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-3.5px;border-radius:50%;background:#ff7a59;border:1px solid #fff;box-shadow:0 0 0 1px #ff7a59}
+.zoomctl input[type=range]::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:#ff7a59;border:1px solid #fff;box-shadow:0 0 0 1px #ff7a59}
+.zoomctl #zv{font-size:10px;color:var(--mut);min-width:30px!important}
+.zoomctl button:last-child{font-size:10px;padding:2px 4px}
+#tb td button{background:transparent;border:0;color:#6b7785;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:600;transition:all .15s}
+#tb td button:hover{background:#fff0eb;color:#d95f40;box-shadow:0 0 0 1px rgba(255,122,89,.2)}
+@media(max-width:900px){#p1 .g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#p1 .g{grid-template-columns:1fr}#p1 .search-field:nth-child(4){max-width:none}}
+
 </style></head><body>
 <header><h1>🧪 Lab Dip Tracker</h1>
-<span class="tabs"><button id="t1" class="on" onclick="tab(1)">A · Data</button><button id="t2" onclick="tab(2)">C · Email submission</button><button id="t3" onclick="tab(3)">B · Form submission</button></span>
-<span style="flex:1"></span><button class="p" onclick="openEdit(null)">+ Thêm</button>
+<span class="tabs"><button id="t1" class="on" onclick="tab(1)">A · Data</button><button id="t2" onclick="tab(2)">C · Email submission</button></span>
+<span style="flex:1"></span><button class="p" onclick="openEdit(null)">+ Add LD request</button>
 <button onclick="$('imp').click()">Nhập Excel</button><input type="file" id="imp" class="hid" accept=".xlsx,.xlsm">
 <button class="p" onclick="expX(false)">⬇ Xuất Excel (tất cả)</button><button onclick="expX(true)">Xuất Excel (đang lọc)</button>
 <button onclick="bk()">Backup</button><button onclick="$('rs').click()">Restore</button><input type="file" id="rs" class="hid" accept=".json"></header>
@@ -79,14 +105,12 @@ dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);colo
 <div class="search-field"><label>SIK / HIK</label><input id="qs" oninput="draw()" placeholder="vd: SIK2512"></div>
 <div class="search-field"><label>CC TYPE</label><input id="qt" list="dcc" oninput="draw()"><datalist id="dcc"><option value="SOLID"><option value="HEATHER"><option value="PRINT"></datalist></div>
 <div class="search-field"><label>FINAL APPROVED</label><select id="qf" onchange="draw()"></select></div></div>
-<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><button onclick="CW={};localStorage.removeItem('ldcw');draw()">Đặt lại độ rộng cột</button><span class="bar zoomctl" style="margin:0;gap:4px"><button onclick="zm(-10)" title="Thu nhỏ">−</button><input type="range" id="zr" min="30" max="150" step="5" oninput="zs(this.value)" style="width:78px;padding:0"><button onclick="zm(10)" title="Phóng to">+</button><b id="zv" style="min-width:34px">100%</b><button onclick="zs(100)">100%</button></span><span class="mut" id="cnt"></span></div></div>
+<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><span class="bar zoomctl" style="margin:0;gap:4px"><button onclick="zm(-10)" title="Thu nhỏ">−</button><input type="range" id="zr" min="30" max="150" step="5" oninput="zs(this.value)" style="width:78px;padding:0"><button onclick="zm(10)" title="Phóng to">+</button><b id="zv" style="min-width:34px">100%</b><button onclick="zs(100)">100%</button></span><span class="mut" id="cnt"></span></div></div>
 <div class="wrap"><table id="tb"></table></div></section>
 <section id="p2" class="hid"><div class="card"><b>Bảng gửi buyer theo AWB#</b>
 <div class="bar"><input id="awb" list="da" placeholder="Nhập AWB# (1Z…)" style="min-width:260px;background:#fff8dc;color:#000" oninput="prevC()"><datalist id="da"></datalist>
 <label><input type="checkbox" id="wc" checked onchange="prevC()"> hiện cột COLOR</label><button class="p" onclick="copyC()">📋 Copy dán Outlook</button><span id="cm" class="mut"></span></div></div><div id="prev"></div></section>
-<section id="p3" class="hid"><div class="card"><b>Form submission (1 trang / 1 dòng)</b> — dùng các dòng đã tick ở tab A, hoặc toàn bộ kết quả lọc. Key: <span class="mut" id="keys"></span>
-<textarea class="t" id="tpl" rows="11" oninput="localStorage.ldtpl=this.value"></textarea>
-<div class="bar"><button class="p" onclick="printT()">🖨 In / Lưu PDF</button><button onclick="resetT()">Mẫu mặc định</button></div></div></section>
+
 </main>
 <dialog id="dlg"><div id="fg" class="g"></div><div class="bar" style="justify-content:flex-end"><button id="del" onclick="del()">Xoá</button><button onclick="dlg.close()">Đóng</button><button class="p" onclick="save()">Lưu</button></div></dialog>
 <div id="pa"></div>
@@ -107,7 +131,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const fd=v=>/^\d{4}-\d\d-\d\d/.test(v||"")?v.slice(5,7)+"/"+v.slice(8,10)+"/"+v.slice(0,4):(v||"");
 const show=(f,v)=>f[3]=="d"?fd(v):v;
 const match=(v,q)=>{const t=norm(q).split(/\s+/).filter(Boolean);const n=norm(v);return t.every(x=>n.includes(x))};
-function tab(n){[1,2,3].forEach(i=>{$("p"+i).classList.toggle("hid",i!=n);$("t"+i).classList.toggle("on",i==n)});if(n==2)prevC();if(n==3)$("tpl").value=localStorage.ldtpl||defT()}
+function tab(n){[1,2].forEach(i=>{$("p"+i).classList.toggle("hid",i!=n);$("t"+i).classList.toggle("on",i==n)});if(n==2)prevC()}
 let CW={};try{CW=JSON.parse(localStorage.ldcw||"{}")}catch(e){}
 const wOf=f=>CW[f[0]]||({season:62,collection:120,reqtime:76,article:110,cc:74,color:150,sik:100})[f[0]]||Math.max(64,f[2]*8+16);
 let Z=+localStorage.ldz||100;
@@ -219,6 +243,6 @@ async function expX(onlyView){const rs=onlyView?view:D.filter(r=>r.del!="O");if(
 function bk(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="labdip_backup_"+new Date().toISOString().slice(0,10)+".json";a.click()}
 $("rs").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const x=JSON.parse(t);if(Array.isArray(x)&&confirm("Ghi đè toàn bộ dữ liệu hiện tại bằng backup?")){D=x;persist();draw()}}catch(er){alert("File không hợp lệ")}});e.target.value=""};
 $("qf").innerHTML='<option value="">Tất cả</option>'+LST.final.map(o=>`<option>${o}</option>`).join("");
-$("keys").textContent=F.map(f=>f[0]).join(", ");
+
 draw();zs(Z);
 </script></body></html>
