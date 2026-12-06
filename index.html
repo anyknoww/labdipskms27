@@ -2,6 +2,88 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab Dip 2027 SKIMS</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+
+
+// Google Sheets-like selection: click highlights a row; drag selects a rectangular cell range.
+(()=>{
+ const table=document.getElementById('tb');
+ if(!table)return;
+ let startCell=null,dragging=false,dragged=false,range=null,activeRow=null;
+ const rows=()=>Array.from(table.querySelectorAll('tbody tr'));
+ const clear=()=>{
+   table.querySelectorAll('.row-selected,.row-range,.cell-range,.cell-range-edge').forEach(el=>el.classList.remove('row-selected','row-range','cell-range','cell-range-edge'));
+ };
+ const cellPos=cell=>{
+   const tr=cell.closest('tr'), allRows=rows(), cells=Array.from(tr.children).filter(x=>x.tagName==='TD');
+   return {r:allRows.indexOf(tr),c:cells.indexOf(cell),cell};
+ };
+ const paintRow=r=>{
+   clear(); const tr=rows()[r]; if(tr)tr.classList.add('row-selected');
+   activeRow=r; range=null;
+ };
+ const paintRange=(a,b)=>{
+   clear(); const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),c1=Math.min(a.c,b.c),c2=Math.max(a.c,b.c);
+   const rs=rows();
+   rs.forEach((tr,ri)=>{
+     const cells=Array.from(tr.children).filter(x=>x.tagName==='TD');
+     if(ri>=r1&&ri<=r2){
+       if(r1!==r2)tr.classList.add('row-range');
+       cells.forEach((td,ci)=>{if(ci>=c1&&ci<=c2)td.classList.add('cell-range')});
+     }
+   });
+   const first=rs[r1]?.children[c1],last=rs[r2]?.children[c2];
+   if(first)first.classList.add('cell-range-edge'); if(last)last.classList.add('cell-range-edge');
+   range={r1,r2,c1,c2}; activeRow=null;
+ };
+ table.addEventListener('pointerdown',e=>{
+   if(e.button!==0||e.target.closest('button,input,select,textarea,.rz'))return;
+   const td=e.target.closest('tbody td'); if(!td)return;
+   startCell=cellPos(td); dragging=true;dragged=false;paintRow(startCell.r);
+ });
+ document.addEventListener('pointermove',e=>{
+   if(!dragging||!(e.buttons&1)||!startCell)return;
+   const el=document.elementFromPoint(e.clientX,e.clientY),td=el?.closest?.('#tb tbody td');
+   if(!td)return;
+   const pos=cellPos(td);
+   if(pos.r!==startCell.r||pos.c!==startCell.c){dragged=true;paintRange(startCell,pos)}
+ });
+ const finish=()=>{dragging=false;startCell=null};
+ document.addEventListener('pointerup',finish);document.addEventListener('pointercancel',finish);
+ table.addEventListener('click',e=>{
+   if(e.target.closest('button,input,select,textarea,.rz'))return;
+   const td=e.target.closest('tbody td'); if(!td)return;
+   if(!dragged)paintRow(cellPos(td).r);
+ });
+ const textForRange=()=>{
+   if(range){
+     const rs=rows();let out=[];
+     for(let r=range.r1;r<=range.r2;r++){
+       const cells=Array.from(rs[r].children).filter(x=>x.tagName==='TD');
+       out.push(cells.slice(range.c1,range.c2+1).map(td=>td.innerText.trim().replace(/\s*\n\s*/g,' ')).join('\t'));
+     }
+     return out.join('\n');
+   }
+   if(activeRow!==null){
+     const tr=rows()[activeRow]; if(!tr)return '';
+     return Array.from(tr.children).filter(x=>x.tagName==='TD').slice(2).map(td=>td.innerText.trim().replace(/\s*\n\s*/g,' ')).join('\t');
+   }
+   return '';
+ };
+ document.addEventListener('keydown',async e=>{
+   if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='c')return;
+   if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+   const value=textForRange(); if(!value)return;
+   e.preventDefault();
+   try{
+     if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+     else {const box=document.createElement('textarea');box.value=value;box.style.position='fixed';box.style.opacity='0';document.body.appendChild(box);box.select();document.execCommand('copy');box.remove();}
+     table.classList.add('range-copied');setTimeout(()=>table.classList.remove('range-copied'),450);
+   }catch(err){}
+ });
+ const observer=new MutationObserver(()=>{const rs=rows();if(activeRow!==null&&activeRow>=rs.length){activeRow=null;range=null;clear()}});
+ observer.observe(table,{childList:true,subtree:true});
+})();</script>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d6dae1;--hd:#d9dce1;--pri:#3b5bdb;--band:#f5f6f8;--hov:#e6ecfb}
 @media(prefers-color-scheme:dark){:root{--bg:#15181d;--card:#1e2229;--tx:#e6e9ef;--mut:#9aa3b2;--bd:#343b47;--hd:#2c333e;--pri:#7c9bff;--band:#232830;--hov:#2b3550}}
@@ -146,12 +228,247 @@ header h1{margin-right:10px;font-size:15px;white-space:nowrap}
 header input[type=file]{display:none}
 @media(max-width:760px){header{gap:6px}header button,header .tabs button{min-height:34px;padding:6px 9px;font-size:12px}}
 
+
+/* Google Workspace-inspired visual system */
+:root{
+ --bg:#f8f9fa;--card:#fff;--tx:#202124;--mut:#5f6368;--bd:#dadce0;--hd:#f1f3f4;
+ --pri:#1a73e8;--band:#fff;--hov:#f1f3f4;--action:#1a73e8;--action-hover:#1765cc;--action-soft:#e8f0fe;
+ --row-selected:#e8f0fe;--row-selected-border:#aecbfa;
+ color-scheme:light;
+}
+@media(prefers-color-scheme:dark){:root{color-scheme:light}}
+body{background:var(--bg);color:var(--tx);font-family:Arial,Roboto,"Google Sans",system-ui,sans-serif;font-size:13px;line-height:1.45}
+header{background:#fff;border-bottom:1px solid #e0e3e7;padding:10px 18px;gap:8px;box-shadow:0 1px 2px rgba(60,64,67,.08)}
+header h1{font-size:16px;font-weight:600;letter-spacing:0;color:#202124;margin-right:12px}
+header button,header button.p,header .action-btn,header .tabs button{
+ min-height:36px;padding:8px 14px;border:1px solid #dadce0!important;border-radius:8px;
+ background:#fff!important;color:#3c4043!important;font:500 13px/1.2 Arial,Roboto,system-ui,sans-serif;
+ box-shadow:none;transition:background .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease
+}
+header button:hover,header button:focus-visible,header .tabs button:not(.on):hover{
+ background:#f1f3f4!important;border-color:#c6c9ce!important;color:#202124!important;box-shadow:none;outline:none
+}
+header .action-btn{border-color:#1a73e8!important;color:#1a73e8!important;font-weight:600}
+header .action-btn:hover,header .action-btn:focus-visible{background:#1a73e8!important;color:#fff!important;border-color:#1a73e8!important;box-shadow:0 1px 2px rgba(26,115,232,.25)}
+header button.p,header button.p:hover{background:#1a73e8!important;color:#fff!important;border-color:#1a73e8!important}
+header button.p:hover{background:#1765cc!important;border-color:#1765cc!important}
+header .tabs button.on,header .tabs button.on:hover{background:#e8f0fe!important;color:#174ea6!important;border-color:#d2e3fc!important;box-shadow:none}
+main{padding:14px 18px}
+.card{background:#fff;border:1px solid #e0e3e7;border-radius:12px;box-shadow:0 1px 2px rgba(60,64,67,.06);padding:14px;margin-bottom:12px}
+button,input,select,textarea{font-family:inherit;color:#202124;border:1px solid #dadce0;border-radius:8px;background:#fff}
+button{transition:background .14s ease,border-color .14s ease,color .14s ease,box-shadow .14s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #1a73e8;outline-offset:1px}
+#p1 .search-field input,#p1 .search-field select{background:#fff;border:1px solid #dadce0;border-radius:8px;color:#202124;box-shadow:0 1px 1px rgba(60,64,67,.04);transition:border-color .14s,box-shadow .14s,background .14s}
+#p1 .search-field input:hover,#p1 .search-field select:hover{border-color:#bdc1c6}
+#p1 .search-field input:focus,#p1 .search-field select:focus{border-color:#1a73e8;box-shadow:0 0 0 2px rgba(26,115,232,.13);outline:none}
+#p1 .search-field:before{color:#80868b}
+#p1 .search-field label{color:#5f6368;font-weight:600}
+.bar{gap:8px}
+.bar button{border:1px solid #dadce0;background:#fff;color:#3c4043;border-radius:8px;padding:7px 12px}
+.bar button:hover{background:#f1f3f4;border-color:#c6c9ce}
+.bar button.p{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.bar button.p:hover{background:#1765cc;border-color:#1765cc}
+.wrap{background:#fff;border:1px solid #dadce0;border-radius:10px;box-shadow:0 1px 2px rgba(60,64,67,.06)}
+#tb{color:#202124}
+#tb th{background:#f8f9fa;color:#5f6368;border-bottom:1px solid #dadce0;font-weight:600;font-size:10px;letter-spacing:.045em}
+#tb td,#tb th{border-bottom:1px solid #edf0f2}
+#tb td{background:#fff;color:#202124}
+#tb tbody tr:nth-child(even) td{background:#fff}
+#tb tbody tr{transition:background .12s ease;cursor:default}
+#tb tbody tr:hover td{background:#f1f3f4!important}
+#tb tbody tr.row-selected td{background:#e8f0fe!important;border-bottom-color:#d2e3fc}
+#tb tbody tr.row-selected td:first-child{box-shadow:inset 3px 0 0 #1a73e8}
+#tb tbody tr.row-selected:hover td{background:#dfeafe!important}
+#tb tbody tr.row-range td{background:#e8f0fe!important;border-bottom-color:#d2e3fc}
+#tb tbody tr.row-range td:first-child{box-shadow:inset 3px 0 0 #1a73e8}
+#tb th.sk{background:#f8f9fa}
+#tb td.sk{background:#fff}
+#tb tbody tr:nth-child(even) td.sk{background:#fff}
+#tb tbody tr:hover td.sk{background:#f1f3f4!important}
+#tb tbody tr.row-selected td.sk,#tb tbody tr.row-range td.sk{background:#e8f0fe!important}
+#tb tbody tr.row-selected:hover td.sk{background:#dfeafe!important}
+#tb td .edit-icon{color:#80868b;opacity:0;transition:opacity .12s,background .12s,color .12s,border-color .12s}
+#tb tbody tr:hover .edit-icon,#tb tbody tr.row-selected .edit-icon,#tb td .edit-icon:focus-visible{opacity:1;color:#1a73e8;background:transparent;border-color:transparent}
+#tb td .edit-icon:hover{background:#d2e3fc;color:#174ea6;border-color:#aecbfa}
+#tb td.copied-cell{background:#d2e3fc!important;box-shadow:inset 0 0 0 1px #8ab4f8}
+#tb .rz:hover,#tb .rz.on{background:#1a73e8}
+.zoomctl button{color:#5f6368}
+.zoomctl button:hover{color:#1a73e8;background:#e8f0fe}
+.zoomctl input[type=range]::-webkit-slider-runnable-track{background:#dadce0}
+.zoomctl input[type=range]::-moz-range-track{background:#dadce0}
+.zoomctl input[type=range]::-webkit-slider-thumb{background:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
+.zoomctl input[type=range]::-moz-range-thumb{background:#1a73e8;box-shadow:0 0 0 1px #1a73e8}
+#dlg{border:1px solid #dadce0;border-radius:14px;box-shadow:0 8px 28px rgba(60,64,67,.22)}
+#fg .round-panel{border-color:#e0e3e7;border-radius:10px}
+#fg .round-title{border-left-color:#1a73e8;background:#f8f9fa;color:#3c4043}
+#fg .field label{color:#5f6368}
+.sg label{border-color:#dadce0}
+.sg label:has(input:checked){background:#e8f0fe;border-color:#aecbfa;color:#174ea6}
+::selection{background:#d2e3fc;color:#202124}
+@media(max-width:760px){header{padding:8px 10px}main{padding:10px}}
+
+
+/* V10 — compact, consistent Google Workspace toolbar + search controls */
+:root{
+  --g-blue:#1a73e8;
+  --g-blue-hover:#1765cc;
+  --g-blue-soft:#e8f0fe;
+  --g-blue-tint:#f6f9fe;
+  --g-border:#c7d7ef;
+}
+body{background:#f8fafd}
+header{
+  min-height:58px;
+  padding:7px 14px!important;
+  gap:7px!important;
+  background:#fff!important;
+  border-bottom:1px solid #dfe5ee!important;
+  box-shadow:0 1px 2px rgba(60,64,67,.07)!important;
+}
+header h1{
+  font-size:16px!important;
+  font-weight:650!important;
+  margin:0 12px 0 0!important;
+  color:#202124!important;
+}
+header .tabs{gap:6px!important}
+header button,
+header button.p,
+header .action-btn,
+header .tabs button{
+  min-height:40px!important;
+  padding:7px 13px!important;
+  border:1px solid #9bb8e5!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  color:#315f9f!important;
+  font:600 12.5px/1.2 Arial,Roboto,system-ui,sans-serif!important;
+  box-shadow:none!important;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease!important;
+}
+header button:hover,
+header button:focus-visible,
+header .action-btn:hover,
+header .tabs button:not(.on):hover{
+  background:var(--g-blue)!important;
+  border-color:var(--g-blue)!important;
+  color:#fff!important;
+  box-shadow:0 1px 3px rgba(26,115,232,.22)!important;
+  outline:none!important;
+}
+header .tabs button.on,
+header .tabs button.on:hover{
+  background:var(--g-blue)!important;
+  border-color:var(--g-blue)!important;
+  color:#fff!important;
+  box-shadow:0 1px 3px rgba(26,115,232,.2)!important;
+}
+header button.p{
+  background:#fff!important;
+  border-color:#9bb8e5!important;
+  color:#315f9f!important;
+}
+header button.p:hover{
+  background:var(--g-blue)!important;
+  border-color:var(--g-blue)!important;
+  color:#fff!important;
+}
+header input[type=file]{display:none!important}
+
+/* Search/filter row: same size, same tint, same focus behavior */
+#p1 .card:first-child{
+  background:var(--g-blue-tint)!important;
+  border:1px solid #e1eaf8!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+#p1 .search-field input,
+#p1 .search-field select{
+  height:36px!important;
+  background:#f3f7ff!important;
+  border:1px solid #c7d7ef!important;
+  border-radius:8px!important;
+  color:#202124!important;
+  box-shadow:none!important;
+}
+#p1 .search-field input:hover,
+#p1 .search-field select:hover{
+  background:#edf4ff!important;
+  border-color:#8ab4f8!important;
+}
+#p1 .search-field input:focus,
+#p1 .search-field select:focus{
+  background:#fff!important;
+  border-color:var(--g-blue)!important;
+  box-shadow:0 0 0 2px rgba(26,115,232,.15)!important;
+  outline:none!important;
+}
+#p1 .search-field:before{color:#5f83b6!important}
+#p1 .search-field label{color:#526783!important}
+
+/* Keep secondary controls visually related without changing table styling */
+.zoomctl button:hover{color:var(--g-blue)!important;background:var(--g-blue-soft)!important}
+.zoomctl input[type=range]::-webkit-slider-thumb{background:var(--g-blue)!important;box-shadow:0 0 0 1px var(--g-blue)!important}
+.zoomctl input[type=range]::-moz-range-thumb{background:var(--g-blue)!important;box-shadow:0 0 0 1px var(--g-blue)!important}
+@media(max-width:760px){
+  header{min-height:0;padding:7px 9px!important;gap:6px!important}
+  header h1{font-size:15px!important}
+  header button,header .tabs button{min-height:36px!important;padding:6px 10px!important}
+}
+
+
+/* V11 — lighter, slimmer Google-style header controls */
+header{padding:6px 12px!important;gap:6px!important}
+header .tabs{gap:5px!important}
+header button,
+header button.p,
+header .action-btn,
+header .tabs button{
+  min-height:36px!important;
+  padding:6px 10px!important;
+  border:1px solid #8aa9d3!important;
+  border-radius:8px!important;
+  background:#fff!important;
+  color:#8aa9d3!important;
+  font-family:Arial,Roboto,system-ui,sans-serif!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  line-height:1.2!important;
+  letter-spacing:0!important;
+  box-shadow:none!important;
+}
+header button:hover,
+header button:focus-visible,
+header .action-btn:hover,
+header .tabs button:not(.on):hover{
+  background:#1a73e8!important;
+  border-color:#1a73e8!important;
+  color:#fff!important;
+  box-shadow:0 1px 2px rgba(26,115,232,.16)!important;
+  outline:none!important;
+}
+header .tabs button.on,
+header .tabs button.on:hover,
+header button.p,
+header button.p:hover{
+  background:#1a73e8!important;
+  border-color:#1a73e8!important;
+  color:#fff!important;
+  font-weight:400!important;
+}
+header button.p:hover{background:#1765cc!important;border-color:#1765cc!important}
+header h1{margin-right:10px!important}
+@media(max-width:760px){
+  header{padding:6px 8px!important;gap:5px!important}
+  header button,header .tabs button{min-height:34px!important;padding:5px 8px!important;font-size:11.5px!important}
+}
+
 </style></head><body>
 <header><h1>Lab Dip 2027 SKIMS</h1>
 <span class="tabs"><button id="t1" class="on" onclick="tab(1)">A · Data</button><button id="t2" onclick="tab(2)">C · Email submission</button></span>
 <span style="flex:1"></span><button class="action-btn" onclick="openEdit(null)">+ Add LD request</button>
-<button onclick="$('imp').click()">Nhập Excel</button><input type="file" id="imp" class="hid" accept=".xlsx,.xlsm">
-<button class="p" onclick="expX(false)">⬇ Xuất Excel (tất cả)</button><button onclick="expX(true)">Xuất Excel (đang lọc)</button>
+<button onclick="$('imp').click()">Import Excel</button><input type="file" id="imp" class="hid" accept=".xlsx,.xlsm">
+<button onclick="expX(false)">Export Excel (All)</button><button onclick="expX(true)">Export Excel (filtered)</button>
 <button onclick="bk()">Backup</button><button onclick="$('rs').click()">Restore</button><input type="file" id="rs" class="hid" accept=".json"></header>
 <main>
 <section id="p1"><div class="card"><div class="g">
@@ -309,3 +626,18 @@ $("qf").innerHTML='<option value="">Tất cả</option>'+LST.final.map(o=>`<opti
 
 draw();zs(Z);
 </script></body></html>
+
+<style>
+/* V12 header consistency: import/export/backup/restore share the same neutral Google control style. */
+header>button:not(.action-btn):not(.p),header>button.p:not(.action-btn){
+ background:#fff!important;color:#3c4043!important;border:1px solid #dadce0!important;
+ font-weight:400!important;box-shadow:none!important;
+}
+header>button:not(.action-btn):not(.p):hover,header>button.p:not(.action-btn):hover{
+ background:#f1f3f4!important;color:#202124!important;border-color:#c6c9ce!important;
+}
+#tb td.cell-range{background:#cfe2ff!important;color:#174ea6!important;box-shadow:inset 0 0 0 1px #8ab4f8}
+#tb td.cell-range-edge{box-shadow:inset 0 0 0 2px #1a73e8!important}
+#tb tbody tr.row-range td:not(.cell-range){background:#e8f0fe!important}
+#tb.range-copied td.cell-range{background:#b9d4fb!important}
+</style>
