@@ -6,7 +6,7 @@
 
 
 // Google Sheets-like selection: click highlights a row; drag selects a rectangular cell range.
-(()=>{
+window.addEventListener('DOMContentLoaded',()=>{ // chạy sau khi bảng #tb đã tồn tại
  const table=document.getElementById('tb');
  if(!table)return;
  let startCell=null,dragging=false,dragged=false,range=null,activeRow=null;
@@ -19,11 +19,15 @@
    return {r:allRows.indexOf(tr),c:cells.indexOf(cell),cell};
  };
  const paintRow=r=>{
-   clear(); const tr=rows()[r]; if(tr)tr.classList.add('row-selected');
+   window.__ldMode='cells';clear(); const tr=rows()[r]; if(tr)tr.classList.add('row-selected');
    activeRow=r; range=null;
  };
+ const paintCell=p=>{ // click 1 ô: viền xanh quanh ô + tô nhẹ cả dòng; Ctrl+C copy đúng ô đó
+   window.__ldMode='cells';clear();const tr=rows()[p.r];if(tr)tr.classList.add('row-selected');
+   p.cell.classList.add('cell-range','cell-range-edge');range={r1:p.r,r2:p.r,c1:p.c,c2:p.c};activeRow=null;
+ };
  const paintRange=(a,b)=>{
-   clear(); const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),c1=Math.min(a.c,b.c),c2=Math.max(a.c,b.c);
+   window.__ldMode='cells';clear(); const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),c1=Math.min(a.c,b.c),c2=Math.max(a.c,b.c);
    const rs=rows();
    rs.forEach((tr,ri)=>{
      const cells=Array.from(tr.children).filter(x=>x.tagName==='TD');
@@ -39,7 +43,7 @@
  table.addEventListener('pointerdown',e=>{
    if(e.button!==0||e.target.closest('button,input,select,textarea,.rz'))return;
    const td=e.target.closest('tbody td'); if(!td)return;
-   startCell=cellPos(td); dragging=true;dragged=false;paintRow(startCell.r);
+   startCell=cellPos(td); dragging=true;dragged=false;paintCell(startCell);
  });
  document.addEventListener('pointermove',e=>{
    if(!dragging||!(e.buttons&1)||!startCell)return;
@@ -53,9 +57,10 @@
  table.addEventListener('click',e=>{
    if(e.target.closest('button,input,select,textarea,.rz'))return;
    const td=e.target.closest('tbody td'); if(!td)return;
-   if(!dragged)paintRow(cellPos(td).r);
+   if(!dragged)paintCell(cellPos(td));
  });
  const textForRange=()=>{
+   if(window.__ldMode==='checks'&&window.__ldCopyChecked){const t=window.__ldCopyChecked();if(t)return t}
    if(range){
      const rs=rows();let out=[];
      for(let r=range.r1;r<=range.r2;r++){
@@ -72,7 +77,7 @@
  };
  document.addEventListener('keydown',async e=>{
    if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='c')return;
-   if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+   if(e.target.closest('input:not([type="checkbox"]),textarea,select,[contenteditable="true"]'))return; // checkbox giữ focus sau khi tick vẫn cho Ctrl+C
    const value=textForRange(); if(!value)return;
    e.preventDefault();
    try{
@@ -83,7 +88,8 @@
  });
  const observer=new MutationObserver(()=>{const rs=rows();if(activeRow!==null&&activeRow>=rs.length){activeRow=null;range=null;clear()}});
  observer.observe(table,{childList:true,subtree:true});
-})();</script>
+ window.__ldClearSel=()=>{clear();activeRow=null;range=null};
+});</script>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d6dae1;--hd:#d9dce1;--pri:#3b5bdb;--band:#f5f6f8;--hov:#e6ecfb}
 @media(prefers-color-scheme:dark){:root{--bg:#15181d;--card:#1e2229;--tx:#e6e9ef;--mut:#9aa3b2;--bd:#343b47;--hd:#2c333e;--pri:#7c9bff;--band:#232830;--hov:#2b3550}}
@@ -463,10 +469,32 @@ header h1{margin-right:10px!important}
   header button,header .tabs button{min-height:34px!important;padding:5px 8px!important;font-size:11.5px!important}
 }
 
+<style>
+/* Select all + checked rows */
+#tb input[type=checkbox]{accent-color:#1a73e8;width:15px;height:15px;cursor:pointer;vertical-align:middle}
+#tb tbody tr.row-checked td:not([style*="background"]){background:#e8f0fe!important;border-bottom-color:#d2e3fc}
+#tb tbody tr.row-checked td:first-child{box-shadow:inset 3px 0 0 #1a73e8}
+#tb tbody tr.row-checked:hover td:not([style*="background"]){background:#dfeafe!important}
+/* Add LD Request: round + button inside the Search & Filter bar, just left of the zoom controls */
+.bar .add-fab{position:relative;flex:0 0 auto;margin-left:auto;width:38px;height:38px;padding:0;border-radius:50%;border:0!important;background:#1a73e8!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(26,115,232,.4),0 3px 10px rgba(60,64,67,.18);transition:transform .15s,box-shadow .15s,background .15s}
+.bar .add-fab:hover,.bar .add-fab:focus-visible{background:#1765cc!important;transform:scale(1.07);box-shadow:0 3px 8px rgba(26,115,232,.5),0 6px 14px rgba(60,64,67,.22);outline:none}
+.bar .add-fab .tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#202124;color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:30}
+.bar .add-fab:hover .tip,.bar .add-fab:focus-visible .tip{opacity:1}
+.bar .add-fab + .zoomctl{margin-left:14px!important}
+/* Zoom: minimal, borderless */
+.card .bar .zoomctl{gap:2px!important}
+.card .bar .zoomctl button{border:0!important;background:transparent!important;box-shadow:none!important;color:#80868b!important;min-width:24px;height:24px;padding:0 6px!important;border-radius:12px;font-size:13px;font-weight:400;line-height:1}
+.card .bar .zoomctl button:hover,.card .bar .zoomctl button:focus-visible{background:#e8f0fe!important;color:#1a73e8!important;outline:none}
+.card .bar .zoomctl #zv{font-size:11px;font-weight:400;color:#80868b;min-width:34px;text-align:center}
+.card .bar .zoomctl button:last-child{font-size:11px;padding:0 8px!important}
+.card .bar .zoomctl input[type=range]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;width:70px!important}
+.selinfo{color:#5f6368;font-size:12px;margin-left:10px}
+/* ô đang chọn: viền xanh + nền trắng nổi trên dòng được tô */
+#tb tbody tr.row-selected td.cell-range-edge{background:#fff!important;box-shadow:inset 0 0 0 2px #1a73e8!important}
 </style></head><body>
 <header><h1>Lab Dip 2027 SKIMS</h1>
 <span class="tabs"><button id="t1" class="on" onclick="tab(1)">A · Data</button><button id="t2" onclick="tab(2)">C · Email submission</button></span>
-<span style="flex:1"></span><button class="action-btn" onclick="openEdit(null)">+ Add LD request</button>
+<span style="flex:1"></span>
 <button onclick="$('imp').click()">Import Excel</button><input type="file" id="imp" class="hid" accept=".xlsx,.xlsm">
 <button onclick="expX(false)">Export Excel (All)</button><button onclick="expX(true)">Export Excel (filtered)</button>
 <button onclick="bk()">Backup</button><button onclick="$('rs').click()">Restore</button><input type="file" id="rs" class="hid" accept=".json"></header>
@@ -477,7 +505,7 @@ header h1{margin-right:10px!important}
 <div class="search-field"><label>SIK / HIK</label><input id="qs" oninput="draw()" placeholder="vd: SIK2512"></div>
 <div class="search-field"><label>CC TYPE</label><input id="qt" list="dcc" oninput="draw()"><datalist id="dcc"><option value="SOLID"><option value="HEATHER"><option value="PRINT"></datalist></div>
 <div class="search-field"><label>FINAL APPROVED</label><select id="qf" onchange="draw()"></select></div></div>
-<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><span class="bar zoomctl" style="margin:0;gap:4px"><button onclick="zm(-10)" title="Thu nhỏ">−</button><input type="range" id="zr" min="30" max="150" step="5" oninput="zs(this.value)" style="width:78px;padding:0"><button onclick="zm(10)" title="Phóng to">+</button><b id="zv" style="min-width:34px">100%</b><button onclick="zs(100)">100%</button></span><span class="mut" id="cnt"></span></div></div>
+<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><button class="add-fab" onclick="openEdit(null)" aria-label="Add LD Request"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tip">Add LD Request</span></button><span class="bar zoomctl" style="margin:0;gap:4px"><button onclick="zm(-10)" title="Thu nhỏ">−</button><input type="range" id="zr" min="30" max="150" step="5" oninput="zs(this.value)" style="width:78px;padding:0"><button onclick="zm(10)" title="Phóng to">+</button><b id="zv" style="min-width:34px">100%</b><button onclick="zs(100)">100%</button></span><span class="mut" id="cnt"></span><span id="selinfo" class="selinfo"></span></div></div>
 <div class="wrap"><table id="tb"></table></div></section>
 <section id="p2" class="hid"><div class="card"><b>Bảng gửi buyer theo AWB#</b>
 <div class="bar"><input id="awb" list="da" placeholder="Nhập AWB# (1Z…)" style="min-width:260px;background:#fff8dc;color:#000" oninput="prevC()"><datalist id="da"></datalist>
@@ -536,10 +564,19 @@ function draw(){
  view=bi.filter(r=>match(r.color,qc)&&match(r.sik,qs)&&match(r.cc,qt)&&(!qf||r.final==qf));
  const NS=9;
  const sk=i=>i<NS?` class="sk" style="left:var(--l${i})"`:"";
- $("tb").innerHTML="<colgroup>"+"<col>".repeat(F.length+2)+"</colgroup><thead><tr><th"+sk(0)+"></th><th"+sk(1)+">EDIT</th>"+F.map((f,i)=>`<th${sk(i+2)}>${f[1]}<i class="rz" data-i="${i}"></i></th>`).join("")+"</tr></thead><tbody>"+view.slice(0,600).map(r=>`<tr class="${r.del=="O"?"dl":""}"><td${sk(0)}><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="this.checked?sel.add('${r.id}'):sel.delete('${r.id}')"></td><td${sk(1)}><button class="edit-icon" title="Edit this request" aria-label="Edit this request" onclick="openEdit('${r.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></td>`+F.map((f,i)=>{const c=COL[f[0]]?.[r[f[0]]];const st=c?` style="background:#${c[0]};color:#${c[1]||"1f2937"}"`:"";const val=r[f[0]];const at=sk(i+2)||(CM.includes(f[0])?' class="w"':"");const inner=f[0]=="season"&&val?val.split(/,\s*/).map(x=>`<span class="chip" style="background:${CH[x[1]]||"#e5e7eb"}">${esc(x)}</span>`).join('<span class="cs">, </span>'):esc(show(f,val));return `<td${at}${st} title="${esc(show(f,val))}">${inner}</td>`}).join("")+"</tr>").join("")+"</tbody>";
- applyW();
+ $("tb").innerHTML="<colgroup>"+"<col>".repeat(F.length+2)+"</colgroup><thead><tr><th"+sk(0)+"><input type=\"checkbox\" id=\"sa\" title=\"Select all / Deselect all\" aria-label=\"Select all rows\" onchange=\"selAll(this.checked)\"></th><th"+sk(1)+">EDIT</th>"+F.map((f,i)=>`<th${sk(i+2)}>${f[1]}<i class="rz" data-i="${i}"></i></th>`).join("")+"</tr></thead><tbody>"+view.slice(0,600).map(r=>`<tr class="${r.del=="O"?"dl":""}${sel.has(r.id)?" row-checked":""}"><td${sk(0)}><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="tg('${r.id}',this.checked,this)"></td><td${sk(1)}><button class="edit-icon" title="Edit this request" aria-label="Edit this request" onclick="openEdit('${r.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></td>`+F.map((f,i)=>{const c=COL[f[0]]?.[r[f[0]]];const st=c?` style="background:#${c[0]};color:#${c[1]||"1f2937"}"`:"";const val=r[f[0]];const at=sk(i+2)||(CM.includes(f[0])?' class="w"':"");const inner=f[0]=="season"&&val?val.split(/,\s*/).map(x=>`<span class="chip" style="background:${CH[x[1]]||"#e5e7eb"}">${esc(x)}</span>`).join('<span class="cs">, </span>'):esc(show(f,val));return `<td${at}${st} title="${esc(show(f,val))}">${inner}</td>`}).join("")+"</tr>").join("")+"</tbody>";
+ applyW();selSync();
  $("cnt").textContent=`${view.length}/${D.length} dòng`+(view.length>600?" (hiện 600 dòng đầu)":"");
 }
+function selSync(){const n=view.filter(r=>sel.has(r.id)).length,sa=$("sa");
+ if(sa){sa.checked=n>0&&n==view.length;sa.indeterminate=n>0&&n<view.length}
+ const si=$("selinfo");if(si)si.textContent=sel.size?sel.size+" selected":""}
+function tg(id,v,el){v?sel.add(id):sel.delete(id);el.closest("tr").classList.toggle("row-checked",v);
+ window.__ldClearSel&&window.__ldClearSel();window.__ldMode="checks";selSync()}
+function selAll(v){view.forEach(r=>v?sel.add(r.id):sel.delete(r.id));
+ document.querySelectorAll("#tb tbody tr").forEach((tr,i)=>{const r=view[i];if(!r)return;const on=sel.has(r.id),cb=tr.querySelector("td input[type=checkbox]");if(cb)cb.checked=on;tr.classList.toggle("row-checked",on)});
+ window.__ldClearSel&&window.__ldClearSel();window.__ldMode="checks";selSync()}
+window.__ldCopyChecked=()=>D.filter(r=>sel.has(r.id)).map(r=>F.map(f=>String(show(f,r[f[0]])??"").replace(/\s*\n\s*/g," ").trim()).join("\t")).join("\n");
 function clr(){["qi","qc","qs","qt","qf"].forEach(i=>$(i).value="");draw()}
 const rows=()=>{const s=D.filter(r=>sel.has(r.id));return s.length?s:view};
 // ---- thêm/sửa
