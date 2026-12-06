@@ -15,7 +15,7 @@ main{padding:12px 14px}.card{background:var(--card);border:1px solid var(--bd);b
 .wrap{overflow:auto;max-height:68vh;border:1px solid var(--bd);border-radius:6px;background:var(--card)}
 table{border-collapse:collapse;width:100%}th,td{padding:4px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;text-align:left;vertical-align:top}
 th{position:sticky;top:0;background:var(--hd);font-size:11px;z-index:1}tbody tr:nth-child(even) td{background:var(--band)}tr:hover td{background:var(--hov)!important}.sk{position:sticky;background:var(--card);z-index:2;white-space:normal;word-break:break-word;overflow:hidden;border-right:1px solid var(--bd)}th.sk{z-index:4;background:var(--hd)}tbody tr:nth-child(even) td.sk{background:var(--band)}
-td.w{white-space:pre-wrap;min-width:340px;max-width:560px}.chip{display:inline-block;padding:1px 8px;border-radius:10px;margin:1px 3px 1px 0;font-weight:600;color:#1f2937}tr.dl td{color:#a6a6a6;text-decoration:line-through}.ms{background:#e4dfec!important;color:#5b3f8c;font-weight:600}
+#tb{table-layout:fixed}#tb td,#tb th{overflow:hidden;text-overflow:ellipsis}#tb td.w{white-space:pre-wrap;overflow:visible;text-overflow:clip}#tb td.sk{text-overflow:clip}.rz{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;touch-action:none}.rz:hover,.rz.on{background:var(--pri)}.cs{font-size:0}.chip{display:inline-block;padding:1px 8px;border-radius:10px;margin:1px 3px 1px 0;font-weight:600;color:#1f2937}tr.dl td{color:#a6a6a6;text-decoration:line-through}.ms{background:#e4dfec!important;color:#5b3f8c;font-weight:600}
 dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);max-width:900px;width:95%}
 .sg{display:flex;flex-wrap:wrap;gap:4px}.sg label{border:1px solid var(--bd);border-radius:12px;padding:2px 8px;cursor:pointer;color:var(--tx)}
 #prev{background:#fff;color:#000;padding:10px;border:1px solid var(--bd);overflow:auto}textarea.t{width:100%;font:12px ui-monospace,Consolas,monospace}
@@ -29,11 +29,12 @@ dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);colo
 <button onclick="bk()">Backup</button><button onclick="$('rs').click()">Restore</button><input type="file" id="rs" class="hid" accept=".json"></header>
 <main>
 <section id="p1"><div class="card"><div class="g">
-<div><label>ITEM / ARTICLE (lọc trước)</label><input id="qi" oninput="draw()" placeholder="vd: 250709"></div>
-<div><label>COLOR (lọc tiếp trong ITEM)</label><input id="qc" list="dc" oninput="draw()"><datalist id="dc"></datalist></div>
-<div><label>SIK / HIK (độc lập hoặc kết hợp)</label><input id="qs" oninput="draw()" placeholder="vd: SIK2512"></div>
+<div><label>ITEM / ARTICLE</label><input id="qi" oninput="draw()" placeholder="vd: 250709"></div>
+<div><label>COLOR</label><input id="qc" list="dc" oninput="draw()"><datalist id="dc"></datalist></div>
+<div><label>SIK / HIK</label><input id="qs" oninput="draw()" placeholder="vd: SIK2512"></div>
+<div><label>CC TYPE</label><input id="qt" list="dcc" oninput="draw()"><datalist id="dcc"><option value="SOLID"><option value="HEATHER"><option value="PRINT"></datalist></div>
 <div><label>FINAL APPROVED</label><select id="qf" onchange="draw()"></select></div></div>
-<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><span class="mut" id="cnt"></span></div></div>
+<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><button onclick="CW={};localStorage.removeItem('ldcw');draw()">Đặt lại độ rộng cột</button><span class="mut" id="cnt"></span><span class="mut">· kéo mép tiêu đề để chỉnh độ rộng cột · bấm ô rồi Ctrl+C để copy</span></div></div>
 <div class="wrap"><table id="tb"></table></div></section>
 <section id="p2" class="hid"><div class="card"><b>Bảng gửi buyer theo AWB#</b>
 <div class="bar"><input id="awb" list="da" placeholder="Nhập AWB# (1Z…)" style="min-width:260px;background:#fff8dc;color:#000" oninput="prevC()"><datalist id="da"></datalist>
@@ -61,17 +62,30 @@ const fd=v=>/^\d{4}-\d\d-\d\d/.test(v||"")?v.slice(5,7)+"/"+v.slice(8,10)+"/"+v.
 const show=(f,v)=>f[3]=="d"?fd(v):v;
 const match=(v,q)=>{const t=norm(q).split(/\s+/).filter(Boolean);const n=norm(v);return t.every(x=>n.includes(x))};
 function tab(n){[1,2,3].forEach(i=>{$("p"+i).classList.toggle("hid",i!=n);$("t"+i).classList.toggle("on",i==n)});if(n==2)prevC();if(n==3)$("tpl").value=localStorage.ldtpl||defT()}
+let CW={};try{CW=JSON.parse(localStorage.ldcw||"{}")}catch(e){}
+const wOf=f=>CW[f[0]]||({season:62,collection:120,reqtime:76,article:110,cc:74,color:150,sik:100})[f[0]]||Math.max(64,f[2]*8+16);
+function applyW(){const W=[28,50,...F.map(wOf)],t=$("tb");t.style.width=W.reduce((a,b)=>a+b,0)+"px";
+ t.querySelectorAll("col").forEach((c,i)=>c.style.width=W[i]+"px");
+ for(let i=0;i<9;i++)t.style.setProperty("--l"+i,W.slice(0,i).reduce((a,b)=>a+b,0)+"px")}
+document.addEventListener("pointerdown",e=>{const z=e.target.closest&&e.target.closest(".rz");if(!z)return;e.preventDefault();
+ const f=F[+z.dataset.i],x0=e.clientX,w0=wOf(f);z.classList.add("on");
+ const mv=ev=>{CW[f[0]]=Math.max(40,Math.round(w0+ev.clientX-x0));applyW()};
+ const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);z.classList.remove("on");localStorage.ldcw=JSON.stringify(CW)};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+$("tb").addEventListener("click",e=>{const td=e.target.closest("td");if(!td||e.target.closest("button,input"))return;
+ const r=document.createRange();r.selectNodeContents(td);const s=getSelection();s.removeAllRanges();s.addRange(r)});
 function draw(){
- const qi=$("qi").value,qc=$("qc").value,qs=$("qs").value,qf=$("qf").value,sd=$("sd").checked;
+ const qi=$("qi").value,qc=$("qc").value,qs=$("qs").value,qt=$("qt").value,qf=$("qf").value,sd=$("sd").checked;
  const bi=D.filter(r=>match(r.article,qi)&&(sd||r.del!="O"));
  $("dc").innerHTML=[...new Set(bi.map(r=>r.color).filter(Boolean))].slice(0,80).map(c=>`<option value="${esc(c)}">`).join("");
- view=bi.filter(r=>match(r.color,qc)&&match(r.sik,qs)&&(!qf||r.final==qf));
- const SW=[28,50,74,140,82,130],SL=SW.map((_,i)=>SW.slice(0,i).reduce((x,y)=>x+y,0));
- const sk=i=>i<6?` class="sk" style="left:${SL[i]}px;width:${SW[i]}px;min-width:${SW[i]}px;max-width:${SW[i]}px"`:"";
- $("tb").innerHTML="<thead><tr><th"+sk(0)+"></th><th"+sk(1)+"></th>"+F.map((f,i)=>`<th${sk(i+2)}>${f[1]}</th>`).join("")+"</tr></thead><tbody>"+view.slice(0,600).map(r=>`<tr class="${r.del=="O"?"dl":""}"><td${sk(0)}><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="this.checked?sel.add('${r.id}'):sel.delete('${r.id}')"></td><td${sk(1)}><button onclick="openEdit('${r.id}')">Sửa</button></td>`+F.map((f,i)=>{const c=COL[f[0]]?.[r[f[0]]];const st=c?` style="background:#${c[0]};color:#${c[1]||"1f2937"}"`:"";const val=r[f[0]];const at=sk(i+2)||(CM.includes(f[0])?' class="w"':"");const inner=f[0]=="season"&&val?val.split(/,\s*/).map(x=>`<span class="chip" style="background:${CH[x[1]]||"#e5e7eb"}">${esc(x)}</span>`).join(""):esc(show(f,val));return `<td${at}${st}>${inner}</td>`}).join("")+"</tr>").join("")+"</tbody>";
+ view=bi.filter(r=>match(r.color,qc)&&match(r.sik,qs)&&match(r.cc,qt)&&(!qf||r.final==qf));
+ const NS=9;
+ const sk=i=>i<NS?` class="sk" style="left:var(--l${i})"`:"";
+ $("tb").innerHTML="<colgroup>"+"<col>".repeat(F.length+2)+"</colgroup><thead><tr><th"+sk(0)+"></th><th"+sk(1)+"></th>"+F.map((f,i)=>`<th${sk(i+2)}>${f[1]}<i class="rz" data-i="${i}"></i></th>`).join("")+"</tr></thead><tbody>"+view.slice(0,600).map(r=>`<tr class="${r.del=="O"?"dl":""}"><td${sk(0)}><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="this.checked?sel.add('${r.id}'):sel.delete('${r.id}')"></td><td${sk(1)}><button onclick="openEdit('${r.id}')">Sửa</button></td>`+F.map((f,i)=>{const c=COL[f[0]]?.[r[f[0]]];const st=c?` style="background:#${c[0]};color:#${c[1]||"1f2937"}"`:"";const val=r[f[0]];const at=sk(i+2)||(CM.includes(f[0])?' class="w"':"");const inner=f[0]=="season"&&val?val.split(/,\s*/).map(x=>`<span class="chip" style="background:${CH[x[1]]||"#e5e7eb"}">${esc(x)}</span>`).join('<span class="cs">, </span>'):esc(show(f,val));return `<td${at}${st} title="${esc(show(f,val))}">${inner}</td>`}).join("")+"</tr>").join("")+"</tbody>";
+ applyW();
  $("cnt").textContent=`${view.length}/${D.length} dòng`+(view.length>600?" (hiện 600 dòng đầu)":"");
 }
-function clr(){["qi","qc","qs","qf"].forEach(i=>$(i).value="");draw()}
+function clr(){["qi","qc","qs","qt","qf"].forEach(i=>$(i).value="");draw()}
 const rows=()=>{const s=D.filter(r=>sel.has(r.id));return s.length?s:view};
 // ---- thêm/sửa
 function openEdit(id){cur=id;const r=id?D.find(x=>x.id==id):{};
@@ -123,9 +137,9 @@ $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
  else if(confirm(`THÊM ${add.length} dòng vào dữ liệu hiện có? (Cancel = huỷ)`)){D=add.concat(D);persist();draw()}
  }catch(er){alert("Không đọc được file: "+er.message)}e.target.value=""};
 async function expX(onlyView){const rs=onlyView?view:D.filter(r=>r.del!="O");if(!rs.length)return alert("Không có dòng nào để xuất");
- const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("LD Data",{views:[{state:"frozen",xSplit:4,ySplit:1}]});
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("LD Data",{views:[{state:"frozen",xSplit:7,ySplit:1}]});
  const bd={style:"thin",color:{argb:"FFD0D4DA"}},B={top:bd,left:bd,bottom:bd,right:bd};
- ws.columns=F.map(f=>({header:f[1],key:f[0],width:f[2]}));
+ ws.columns=F.map(f=>({header:f[1],key:f[0],width:CW[f[0]]?Math.round(CW[f[0]]/8):f[2]}));
  const h=ws.getRow(1);h.height=30;h.eachCell(c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFD9DCE1"}};c.font={bold:true,color:{argb:"FF333F50"}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border=B});
  rs.forEach((r,i)=>{const o={};F.forEach(f=>o[f[0]]=f[3]=="d"?(r[f[0]]?new Date(r[f[0]]+"T00:00:00Z"):null):r[f[0]]||"");const row=ws.addRow(o);
   F.forEach((f,j)=>{const c=row.getCell(j+1);c.border=B;if(CM.includes(f[0]))c.alignment={wrapText:true,vertical:"top"};if(f[3]=="d"){c.numFmt="mm/dd/yyyy";c.alignment={horizontal:"center"}}
