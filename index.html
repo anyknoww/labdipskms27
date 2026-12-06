@@ -34,20 +34,22 @@ dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);colo
 #p1 .search-field input:focus,#p1 .search-field select:focus{outline:none;border-color:#ff7a59;box-shadow:0 0 0 3px rgba(255,122,89,.16);background:#fff}
 #p1 .search-field label{font-weight:650;letter-spacing:.025em;color:#52606d;margin:0 0 4px 2px}
 @media(prefers-color-scheme:dark){#p1 .search-field input,#p1 .search-field select{background:#202630}}
-/* Spacious, organized edit form */
-#dlg{max-width:1040px;padding:18px}
+/* Compact submission editor: metadata on the left, comment on the right */
+#dlg{max-width:1080px;padding:18px}
 #fg{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;align-items:start}
 #fg .field{min-width:0}
-#fg .field label{font-size:11px;font-weight:700;letter-spacing:.035em;color:var(--mut);margin:0 0 5px 2px}
+#fg .field label{font-size:11px;font-weight:700;letter-spacing:.025em;color:var(--mut);margin:0 0 5px 2px}
 #fg .field input,#fg .field select,#fg .field textarea{width:100%;min-height:36px;border-radius:8px}
-#fg .field textarea{min-height:96px;resize:vertical;line-height:1.5;padding:9px 10px}
+#fg .field textarea{min-height:88px;resize:vertical;line-height:1.45;padding:9px 10px}
 #fg .field.wide{grid-column:1/-1}
 #fg .field.season{grid-column:1/-1;padding:10px 12px;background:var(--band);border:1px solid var(--bd);border-radius:9px}
-#fg .round-title{grid-column:1/-1;margin:8px 0 -5px;padding:9px 11px;border-left:3px solid var(--pri);background:var(--band);border-radius:5px;font-weight:700;font-size:12px;letter-spacing:.02em}
-#fg .field.round-comment{grid-column:1/-1}
-#fg .field.round-comment textarea{min-height:105px}
-@media(max-width:760px){#fg{grid-template-columns:repeat(2,minmax(0,1fr))}#fg .field.wide,#fg .field.round-comment,#fg .field.season,#fg .round-title{grid-column:1/-1}}
-@media(max-width:460px){#fg{grid-template-columns:1fr}}
+#fg .round-panel{grid-column:1/-1;display:grid;grid-template-columns:minmax(150px,.36fr) minmax(260px,.64fr);gap:18px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);align-items:stretch}
+#fg .round-title{grid-column:1/-1;margin:0 0 2px;padding:8px 11px;border-left:3px solid var(--pri);background:var(--band);border-radius:5px;font-weight:700;font-size:12px;letter-spacing:.035em}
+#fg .round-left{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+#fg .round-comment{display:flex;flex-direction:column;min-width:0}
+#fg .round-comment textarea{flex:1;min-height:184px;height:184px;resize:vertical}
+@media(max-width:760px){#fg{grid-template-columns:repeat(2,minmax(0,1fr))}#fg .field.wide,#fg .field.season{grid-column:1/-1}#fg .round-panel{grid-template-columns:1fr}#fg .round-left{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:460px){#fg{grid-template-columns:1fr}#fg .round-left{grid-template-columns:1fr}}
 #p1 .card:first-child{padding:12px 14px}
 #p1 .g{grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
 #p1 .g input,#p1 .g select{height:34px;border-radius:8px}
@@ -77,7 +79,7 @@ dialog{border:1px solid var(--bd);border-radius:10px;background:var(--card);colo
 <div class="search-field"><label>SIK / HIK</label><input id="qs" oninput="draw()" placeholder="vd: SIK2512"></div>
 <div class="search-field"><label>CC TYPE</label><input id="qt" list="dcc" oninput="draw()"><datalist id="dcc"><option value="SOLID"><option value="HEATHER"><option value="PRINT"></datalist></div>
 <div class="search-field"><label>FINAL APPROVED</label><select id="qf" onchange="draw()"></select></div></div>
-<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><button onclick="CW={};localStorage.removeItem('ldcw');draw()">Đặt lại độ rộng cột</button><span class="bar zoomctl" style="margin:0;gap:4px"><button onclick="zm(-10)" title="Thu nhỏ">−</button><input type="range" id="zr" min="30" max="150" step="5" oninput="zs(this.value)" style="width:78px;padding:0"><button onclick="zm(10)" title="Phóng to">+</button><b id="zv" style="min-width:34px">100%</b><button onclick="zs(100)">100%</button></span><span class="mut" id="cnt"></span><span class="mut">· Ctrl + lăn chuột để zoom · kéo mép tiêu đề để chỉnh độ rộng cột · bấm ô rồi Ctrl+C để copy</span></div></div>
+<div class="bar"><button onclick="clr()">Xoá lọc</button><label><input type="checkbox" id="sd" onchange="draw()"> hiện dòng DELETE</label><button onclick="CW={};localStorage.removeItem('ldcw');draw()">Đặt lại độ rộng cột</button><span class="bar zoomctl" style="margin:0;gap:4px"><button onclick="zm(-10)" title="Thu nhỏ">−</button><input type="range" id="zr" min="30" max="150" step="5" oninput="zs(this.value)" style="width:78px;padding:0"><button onclick="zm(10)" title="Phóng to">+</button><b id="zv" style="min-width:34px">100%</b><button onclick="zs(100)">100%</button></span><span class="mut" id="cnt"></span></div></div>
 <div class="wrap"><table id="tb"></table></div></section>
 <section id="p2" class="hid"><div class="card"><b>Bảng gửi buyer theo AWB#</b>
 <div class="bar"><input id="awb" list="da" placeholder="Nhập AWB# (1Z…)" style="min-width:260px;background:#fff8dc;color:#000" oninput="prevC()"><datalist id="da"></datalist>
@@ -138,19 +140,31 @@ function clr(){["qi","qc","qs","qt","qf"].forEach(i=>$(i).value="");draw()}
 const rows=()=>{const s=D.filter(r=>sel.has(r.id));return s.length?s:view};
 // ---- thêm/sửa
 function openEdit(id){cur=id;const r=id?D.find(x=>x.id==id):{};
- const roundNames={s1:"1ST SUBMISSION",s2:"2ND SUBMISSION",s3:"3RD SUBMISSION"};
- const wideKeys=new Set(["note"]),commentKeys=new Set(["c1","c2","c3"]);
- $("fg").innerHTML=F.map(f=>{const k=f[0],v=r[k]||"";let h;
-  let heading=roundNames[k]?`<div class="round-title">${roundNames[k]}</div>`:"";
+ const roundMeta=[
+  {n:1,title:"1ST SUBMISSION",keys:["s1","awb1","d1"],comment:"c1"},
+  {n:2,title:"2ND SUBMISSION",keys:["s2","awb2","d2"],comment:"c2"},
+  {n:3,title:"3RD SUBMISSION",keys:["s3","awb3","d3"],comment:"c3"}
+ ];
+ const roundKeys=new Set(roundMeta.flatMap(x=>[...x.keys,x.comment]));
+ const fieldHTML=(f,extra="")=>{const k=f[0],v=r[k]||"";let h;
   if(k=="season"){const have=v.split(/,\s*/);const choices=[...SEAS,...have.filter(x=>x&&!SEAS.includes(x))];h=`<div class="sg" id="f_season">${choices.map(s=>`<label><input type="checkbox" value="${esc(s)}" ${have.includes(s)?"checked":""}> ${esc(s)}</label>`).join("")}</div>`}
   else if(LST[k]){const opts=[...new Set([...LST[k],...(v&&!LST[k].includes(v)?[v]:[])])];h=`<select id="f_${k}"><option></option>${opts.map(o=>`<option ${o==v?"selected":""}>${esc(o)}</option>`).join("")}</select>`}
   else if(f[3]=="d")h=`<input type="date" id="f_${k}" value="${v}">`;
-  else if(k=="c1"||k=="c2"||k=="c3"||k=="note")h=`<textarea id="f_${k}" rows="4">${esc(v)}</textarea>`;
+  else if(k=="c1"||k=="c2"||k=="c3"||k=="note")h=`<textarea id="f_${k}" rows="3">${esc(v)}</textarea>`;
   else if(k=="del")h=`<select id="f_del"><option></option><option ${v=="O"?"selected":""}>O</option></select>`;
   else h=`<input id="f_${k}" value="${esc(v)}">`;
-  const cls=["field",k=="season"?"season":"",wideKeys.has(k)?"wide":"",commentKeys.has(k)?"round-comment":""].filter(Boolean).join(" ");
-  return heading+`<div class="${cls}"><label>${f[1]}</label>${h}</div>`}).join("");
+  const cls=["field",k=="season"?"season":"",extra].filter(Boolean).join(" ");
+  return `<div class="${cls}"><label>${f[1]}</label>${h}</div>`;
+ };
+ const byKey=Object.fromEntries(F.map(f=>[f[0],f]));
+ let html="";
+ F.forEach(f=>{if(roundKeys.has(f[0]))return;html+=fieldHTML(f,f[0]=="note"?"wide":"")});
+ roundMeta.forEach(round=>{
+  html+=`<section class="round-panel"><div class="round-title">${round.title}</div><div class="round-left">${round.keys.map(k=>fieldHTML(byKey[k])).join("")}</div>${fieldHTML(byKey[round.comment],"round-comment")}</section>`;
+ });
+ $("fg").innerHTML=html;
  $("del").style.display=id?"":"none";$("dlg").showModal()}
+
 function save(){const o={};F.forEach(f=>{const k=f[0];o[k]=k=="season"?[...document.querySelectorAll("#f_season input:checked")].map(i=>i.value).join(", "):$("f_"+k).value.trim()});
  if(cur)Object.assign(D.find(x=>x.id==cur),o);else{o.id="r"+Date.now()+Math.random().toString(36).slice(2,5);D.unshift(o)}
  persist();$("dlg").close();draw()}
