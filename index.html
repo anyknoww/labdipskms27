@@ -253,6 +253,13 @@ body.lock #p-pend:not(.hid){flex:1;min-height:0;overflow:auto;overscroll-behavio
 #rob button:hover{background:rgba(255,255,255,.18)}
 .ptag .tag.ed{background:var(--ok-soft);color:var(--ok)}
 .ptag .tag.vw{background:var(--sunken);color:var(--muted)}
+[hidden]{display:none!important}
+#xm{position:fixed;inset:0;z-index:250;display:grid;place-items:center;background:rgba(15,20,35,.5);padding:16px}
+.xbox{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(480px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.xbox h3{margin:0 0 8px;font:600 16px var(--f-head)}
+.xbox p{margin:0 0 16px;line-height:1.55;white-space:pre-line}
+.xact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.xact .btn.danger{background:var(--crit);border-color:var(--crit);color:#fff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -281,7 +288,7 @@ body.lock #p-pend:not(.hid){flex:1;min-height:0;overflow:auto;overscroll-behavio
         </div>
         <div class="trow">
           <div class="fseg" id="fchips" role="group" aria-label="Final approved filter"></div>
-          <div class="chips"><span class="count" id="cnt"></span><span class="seg" role="group" aria-label="Row density"><button type="button" data-d="cozy" aria-pressed="true">Comfortable</button><button type="button" data-d="compact" aria-pressed="false">Compact</button></span><button class="ghost" id="cols" type="button">Hide Fields</button><button class="ghost" id="copyv" type="button">Copy rows</button></div>
+          <div class="chips"><span class="count" id="cnt"></span><span class="seg" role="group" aria-label="Row density"><button type="button" data-d="cozy" aria-pressed="true">Comfortable</button><button type="button" data-d="compact" aria-pressed="false">Compact</button></span><button class="ghost" id="cols" type="button">Hide Fields</button><button class="ghost" id="copyv" type="button">Copy rows</button><button class="ghost" id="xexp" type="button">Export Excel</button><button class="ghost" id="ximp" type="button" hidden>Import Excel</button><input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden></div>
         </div>
       </div>
       <div class="card" style="margin-top:12px" id="gridcard">
@@ -297,8 +304,10 @@ body.lock #p-pend:not(.hid){flex:1;min-height:0;overflow:auto;overscroll-behavio
 <aside id="drawer" aria-hidden="true" aria-labelledby="dtitle"><header><h2 id="dtitle">Edit request</h2><button class="ib" id="dx" type="button" aria-label="Close">&#10005;</button></header><form id="dform" autocomplete="off"></form><footer><button class="ghost" id="dcancel" type="button">Cancel</button><button class="btn" id="dsave" type="button">Save</button></footer></aside>
 <div id="pop" class="hid"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="xm" hidden><div class="xbox" role="dialog" aria-modal="true" aria-labelledby="xmt"><h3 id="xmt">Import Excel</h3><p id="xmp"></p><div class="xact"><button class="btn sec" id="xadd" type="button">Add to existing data</button><button class="btn" id="xrep" type="button">Replace all data</button><button class="ghost" id="xno" type="button">Cancel</button></div></div></div>
 <div id="rob" role="alert" aria-live="assertive"><b>Read-only access:</b> You are currently viewing this app as a Public Visitor. You don't have permission to modify or save data. Please contact Hieen to request editing access.<button type="button" id="robx" aria-label="Dismiss">&#10005;</button></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -344,26 +353,26 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const FIN=['NEW REQUEST','APPROVED','MARGINAL APPROVED','REJECT','DROPPED'];
 const FCLS={'NEW REQUEST':'new','APPROVED':'ok','MARGINAL APPROVED':'warn','REJECT':'crit','DROPPED':'mute'};
 const FSHORT={'NEW REQUEST':'New request','APPROVED':'Approved','MARGINAL APPROVED':'Marginal','REJECT':'Reject','DROPPED':'Dropped'};
-const RND=n=>{const o=['1st','2nd','3rd'][n-1];return [{k:'s'+n,t:o+' status',w:140},{k:'awb'+n,t:o+' AWB',w:150},{k:'d'+n,t:o+' sent date',w:116,date:1},{k:'r'+n,t:o+' rcvd comment date',w:160,date:1},{k:'c'+n,t:o+' comment',w:280}]};
+const RND=n=>{const o=['1st','2nd','3rd'][n-1];return [{k:'d'+n,t:o+' sent date',w:116,date:1},{k:'awb'+n,t:o+' AWB',w:150},{k:'s'+n,t:o+' status',w:140},{k:'c'+n,t:o+' comment',w:280}]};
 const COLS=[
  {k:'article',t:'Article',w:190,sticky:1},
  {k:'color',t:'Color',w:230,sticky:2},
+ {k:'cc',t:'CC type',w:92},
  {k:'season',t:'Season',w:100},
  {k:'collection',t:'Collection',w:210},
- {k:'reqtime',t:'Request time',w:116,date:1},
- {k:'cc',t:'CC type',w:92},
  {k:'sik',t:'SIK / HIK',w:120},
+ {k:'reqtime',t:'SKIMS requested',w:130,date:1},
  {k:'reqlab',t:'Request to lab',w:130},
  {k:'reclab',t:'Receive from lab',w:150},
  {k:'final',t:'Final approved',w:176},
  {k:'note',t:'Latest status',w:340},
  ...RND(1),...RND(2),...RND(3),
- {k:'stdna',t:'Color STND available',w:170},
+ {k:'stdna',t:'Color standard available',w:190},
  {k:'remark',t:'Remark',w:140}
 ];
 const TT=new Set(['note','c1','c2','c3','reqlab','reclab','remark']);
-const SCLS={'WAITING GREIGE':'warn','LAB IN PROGRESS':'info','SUBMITTED':'ok','REJECT':'crit','RECEIVE REJECT':'crit'};
-const SOPT={1:['WAITING GREIGE','LAB IN PROGRESS','SUBMITTED','REJECT'],2:['RECEIVE REJECT','LAB IN PROGRESS','SUBMITTED'],3:['RECEIVE REJECT','LAB IN PROGRESS','SUBMITTED']};
+const SCLS={'WAITING GREIGE':'warn','LAB IN PROGRESS':'info','SUBMITTED':'ok','REJECT':'crit','RECEIVE REJECT':'crit','APPROVED':'ok','SKIP':''};
+const SOPT={1:['WAITING GREIGE','LAB IN PROGRESS','SUBMITTED','REJECT','APPROVED','SKIP'],2:['RECEIVE REJECT','LAB IN PROGRESS','SUBMITTED','REJECT','APPROVED','SKIP'],3:['RECEIVE REJECT','LAB IN PROGRESS','SUBMITTED','REJECT','APPROVED','SKIP']};
 const DASH='<span class="dash">—</span>';
 let D=[],view=[],sel=new Set(),open=new Set(),sortS={k:null,dir:1},lastIdx=-1,fchip='ACTIVE',idn=1;
 let CW=store.get('ld.cw',{}),HID=new Set(store.get('ld.hid',[])),DENS=store.get('ld.dens','cozy');
@@ -541,13 +550,13 @@ $('#bulk').addEventListener('click',async e=>{
 
 /* ---------- drawer ---------- */
 let editId=null;
-const F_TXT=[['article','Article','w'],['color','Color'],['cc','CC type','sel'],['season','Season'],['collection','Collection'],['sik','SIK / HIK'],['reqtime','Requested','date'],['reqlab','Request to lab'],['reclab','Receive from lab']];
+const F_TXT=[['article','Article','w'],['color','Color'],['cc','CC type','sel'],['season','Season'],['collection','Collection'],['sik','SIK / HIK'],['reqtime','SKIMS requested','date'],['reqlab','Request to lab','date'],['reclab','Receive from lab','date']];
 function openDrawer(id){
  editId=id;const r=id?byId(id):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
  $('#dtitle').textContent=id?'Edit '+splitP(r.article)[0]:'Add LD request';
  const inp=(k,l,t,cls)=>{let h='';if(t==='sel')h=`<select id="f_${k}" name="${k}">${['SOLID','HEATHER','PRINT'].map(o=>`<option ${r[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;else if(t==='date')h=`<input id="f_${k}" name="${k}" type="date" value="${ISO.test(r[k]||'')?r[k]:''}">`;else h=`<input id="f_${k}" name="${k}" value="${esc(r[k]||'')}">`;return `<div class="${cls||''}"><label for="f_${k}">${l}</label>${h}</div>`};
  const dv=k=>ISO.test(r[k]||'')?r[k]:'';
- const round=n=>`<fieldset><legend>${['1st','2nd','3rd'][n-1]} submission</legend><div class="fg"><div><label for="f_s${n}">Status</label><select id="f_s${n}" name="s${n}">${['',...SOPT[n]].map(o=>`<option value="${esc(o)}" ${r['s'+n]===o?'selected':''}>${o||'—'}</option>`).join('')}</select></div><div><label for="f_d${n}">Sent date</label><input id="f_d${n}" name="d${n}" type="date" value="${dv('d'+n)}"></div><div><label for="f_awb${n}">AWB</label><input id="f_awb${n}" name="awb${n}" value="${esc(r['awb'+n]||'')}"></div><div><label for="f_r${n}">Rcvd comment date</label><input id="f_r${n}" name="r${n}" type="date" value="${dv('r'+n)}"></div><div class="w"><label for="f_c${n}">Buyer comment</label><textarea id="f_c${n}" name="c${n}">${esc(r['c'+n]||'')}</textarea></div></div></fieldset>`;
+ const round=n=>`<fieldset><legend>${['1st','2nd','3rd'][n-1]} submission</legend><div class="fg"><div><label for="f_d${n}">Sent date</label><input id="f_d${n}" name="d${n}" type="date" value="${dv('d'+n)}"></div><div><label for="f_awb${n}">AWB</label><input id="f_awb${n}" name="awb${n}" value="${esc(r['awb'+n]||'')}"></div><div><label for="f_s${n}">Status</label><select id="f_s${n}" name="s${n}">${[...new Set(['',...SOPT[n],r['s'+n]||''])].map(o=>`<option value="${esc(o)}" ${r['s'+n]===o?'selected':''}>${esc(o)||'—'}</option>`).join('')}</select></div><div class="w"><label for="f_c${n}">Comment</label><textarea id="f_c${n}" name="c${n}">${esc(r['c'+n]||'')}</textarea></div></div></fieldset>`;
  $('#dform').innerHTML=`<fieldset><legend>Request</legend><div class="fg">${F_TXT.map(([k,l,t])=>inp(k,l,t,t==='w'?'w':'')).join('')}<div class="w"><label for="f_final">Final approved</label><select id="f_final" name="final">${['',...FIN].map(o=>`<option value="${esc(o)}" ${r.final===o?'selected':''}>${o||'No status'}</option>`).join('')}</select></div></div></fieldset>${round(1)}${round(2)}${round(3)}<fieldset><legend>Notes</legend><div class="fg"><div class="w"><label for="f_note">Latest status</label><textarea id="f_note" name="note">${esc(r.note||'')}</textarea></div><div><label for="f_stdna">Color STND available</label><select id="f_stdna" name="stdna">${['','NO'].map(o=>`<option value="${o}" ${r.stdna===o?'selected':''}>${o||'—'}</option>`).join('')}</select></div><div><label for="f_remark">Remark</label><input id="f_remark" name="remark" value="${esc(r.remark||'')}"></div></div></fieldset>`;
  $('#add').classList.toggle('on',!id);$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');setTimeout(()=>$('#f_article').focus(),260);
 }
@@ -568,7 +577,7 @@ const dayOK=(d,q)=>{q=q.trim();if(!q)return true;let m=q.match(/^(<=|>=|<|>|=)?\
 function pendingRows(){
  const best=new Map();
  D.forEach((r,idx)=>{[1,2,3].forEach(n=>{const sd=r['d'+n];if(!ISO.test(sd||''))return;const key=norm(r.article)+'|'+norm(r.color);if(key==='|')return;const c={sent:sd,n,r,idx,dt:dn(sd)},b=best.get(key);if(!b||c.dt>b.dt||(c.dt===b.dt&&c.n>b.n))best.set(key,c)})});
- const out=[];best.forEach(c=>{c.days=dn(TODAY)-c.dt;c.k=c.r.id+'|'+c.n+'|'+c.sent;if(c.days<0||c.days>30||String(c.r['r'+c.n]||'').trim())return;out.push(c)});
+ const out=[];best.forEach(c=>{c.days=dn(TODAY)-c.dt;c.k=c.r.id+'|'+c.n+'|'+c.sent;if(c.days<0||c.days>30||String(c.r['r'+c.n]||'').trim()||String(c.r['c'+c.n]||'').trim()||['REJECT','APPROVED','SKIP','RECEIVE REJECT'].includes(c.r['s'+c.n]))return;out.push(c)});
  return out.sort((a,b)=>b.days-a.days||String(a.r.article).localeCompare(String(b.r.article)));
 }
 const dayCls=n=>n<=6?'info':n<=10?'warn':n<=20?'crit':'mute';
@@ -652,10 +661,102 @@ async function load(again){
  if(again)toast(`Reloaded ${D.length} requests.`);
 }
 
+
+/* ---------- Excel export / import ---------- */
+const XH=[['article','ARTICLE'],['color','COLOR'],['cc','CC TYPE'],['season','SEASON'],['collection','COLLECTION'],['sik','SIK/HIK'],['reqtime','SKIMS REQUESTED'],['reqlab','REQUEST TO LAB'],['reclab','RECEIVE FROM LAB'],['final','FINAL APPROVED'],['note','LATEST STATUS'],
+ ...[1,2,3].flatMap(n=>{const o=['1ST','2ND','3RD'][n-1];return [['d'+n,o+' SENT DATE'],['awb'+n,o+' AWB'],['s'+n,o+' STATUS'],['c'+n,o+' COMMENT']]}),
+ ['stdna','COLOR STANDARD AVAILABLE'],['remark','REMARK']];
+const XDATE=new Set(['reqtime','reqlab','reclab','d1','d2','d3']);
+const XSTATUS=new Set([...SOPT[1],...SOPT[2],...SOPT[3]]);
+function buildXlsx(rows){
+ const aoa=[XH.map(h=>h[1]),...rows.map(r=>XH.map(([k])=>{const v=r[k]||'';if(XDATE.has(k)&&ISO.test(v)){const [y,m,d]=v.split('-').map(Number);return (Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5}return v}))];
+ const ws=XLSX.utils.aoa_to_sheet(aoa);
+ XH.forEach(([k],c)=>{if(XDATE.has(k))for(let r=1;r<aoa.length;r++){const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&cell.t==='n')cell.z='yyyy-mm-dd'}});
+ ws['!cols']=XH.map(([k])=>({wch:k==='note'||/^c\d$/.test(k)?42:['article','color','collection'].includes(k)?26:16}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'LD Data Source');return wb;
+}
+function xlsxOK(){if(typeof XLSX==='undefined'){toast('The Excel library did not load. Check your connection and reload.',true);return false}return true}
+$('#xexp').onclick=()=>{
+ if(!xlsxOK())return;
+ try{XLSX.writeFile(buildXlsx(D),'LD_Data_source_'+TODAY+'.xlsx');toast('Exported '+D.length+' rows to Excel.')}
+ catch(e){toast('Export failed. Try again.',true)}
+};
+const p2=n=>String(n).padStart(2,'0');
+function xdate(v,bad){
+ if(Object.prototype.toString.call(v)==='[object Date]'){if(isNaN(v))return '';v=new Date(v.getTime()+432e5);return v.getFullYear()+'-'+p2(v.getMonth()+1)+'-'+p2(v.getDate())}
+ v=String(v??'').trim();if(!v)return '';if(ISO.test(v))return v;
+ let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+'-'+p2(m[2])+'-'+p2(m[1]);
+ m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s*\n/);if(m)return m[3]+'-'+p2(m[1])+'-'+p2(m[2]);
+ bad.n++;return '';
+}
+function parseXlsx(buf){
+ const wb=XLSX.read(buf,{type:'array',cellDates:true});
+ const ws=wb.Sheets[wb.SheetNames[0]];
+ const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:false});
+ if(!aoa.length)return {rows:[],err:'The file is empty.'};
+ const head=aoa[0].map(h=>String(h).trim().toUpperCase().replace(/\s+/g,' '));
+ const ix={};XH.forEach(([k,h])=>{const i=head.indexOf(h);if(i>=0)ix[k]=i});
+ if(ix.article==null||ix.color==null)return {rows:[],err:'Could not find the ARTICLE and COLOR columns in the first row. Use the same column names as the exported file.'};
+ const bad={n:0},moved={n:0},txt=v=>Object.prototype.toString.call(v)==='[object Date]'?'':String(v??'').replace(/\r\n?/g,'\n').trim(),rows=[];
+ aoa.slice(1).forEach(row=>{
+  const g=k=>ix[k]==null?'':row[ix[k]];
+  const o={};
+  XH.forEach(([k])=>{o[k]=XDATE.has(k)?xdate(g(k),bad):txt(g(k))});
+  if(!o.article&&!o.color)return;
+  o.final=o.final.toUpperCase();o.cc=o.cc.toUpperCase();if(o.final==='REJECTED')o.final='REJECT';
+  [1,2,3].forEach(n=>{
+   const raw=g('d'+n);
+   if(!o['d'+n]&&typeof raw==='string'&&/^1Z/i.test(raw.trim())){if(!o['awb'+n])o['awb'+n]=raw.trim();bad.n--;moved.n++}
+   const st=o['s'+n].toUpperCase();o['s'+n]=XSTATUS.has(st)?st:o['s'+n];
+   if(st&&!XSTATUS.has(st)){o['c'+n]=o['c'+n]?o['c'+n]+'\n'+st:st;o['s'+n]='';moved.n++}
+  });
+  rows.push(o);
+ });
+ return {rows,bad:bad.n,moved:moved.n};
+}
+let XPEND=null;
+const xclose=()=>{$('#xm').hidden=true;XPEND=null;$('#xrep').textContent='Replace all data';$('#xrep').classList.remove('danger')};
+$('#ximp').onclick=()=>{if(!canEdit())return;if(!xlsxOK())return;$('#xfile').value='';$('#xfile').click()};
+$('#xfile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!canEdit())return;
+ try{
+  const r=parseXlsx(await f.arrayBuffer());
+  if(r.err){toast(r.err,true);return}
+  if(!r.rows.length){toast('No rows found in this file.',true);return}
+  XPEND=r;
+  $('#xmp').textContent=`Found ${r.rows.length} rows in "${f.name}".\n`+(r.bad?`${r.bad} date cell(s) could not be read and were left blank.\n`:'')+(r.moved?`${r.moved} cell(s) were tidied (text in a status cell moved to the comment, or an AWB in a date cell moved to the AWB).\n`:'')+`\nThe database has ${D.length} rows now. What should happen to them?`;
+  $('#xm').hidden=false;
+ }catch(err){toast('This file could not be read. Use an .xlsx file.',true)}
+};
+$('#xno').onclick=xclose;
+$('#xm').addEventListener('pointerdown',e=>{if(e.target.id==='xm')xclose()});
+$('#xadd').onclick=()=>xApply('add');
+$('#xrep').onclick=()=>{
+ const b=$('#xrep');
+ if(!b.classList.contains('danger')){b.textContent=`Click again: replace ${D.length} rows`;b.classList.add('danger');return}
+ xApply('replace');
+};
+async function xApply(mode){
+ if(!XPEND||!canEdit()){xclose();return}
+ const rows=XPEND.rows;xclose();
+ const base=D.reduce((m,x)=>Math.max(m,x.ord??0),-1)+1;
+ const out=rows.map((r,i)=>Object.assign({id:newId()+i,ord:(mode==='add'?base:0)+i,r1:'',r2:'',r3:''},r));
+ try{
+  if(mode==='replace'){const map={};out.forEach(r=>map[r.id]=rowOut(r));await FBD.doc('ld/main').update({rows:map});D=out}
+  else{const u={};out.forEach(r=>u['rows.'+r.id]=rowOut(r));await FBD.doc('ld/main').update(u);D=D.concat(out)}
+  sel.clear();open.clear();draw();renderPendingIf();
+  toast(mode==='replace'?`Replaced all data with ${out.length} rows.`:`Added ${out.length} rows.`);
+ }catch(e){
+  if(e&&e.code==='permission-denied'){ROLE=USER?'viewer':'public';applyRole();showRO()}
+  else toast('Could not save the import. Check your connection and try again.',true)
+ }
+}
+
 /* ---------- accounts, roles and live data ---------- */
 function applyRole(){
  const chip=$('#rolechip'),note=$('#srcnote'),btn=$('#authbtn'),em=USER&&USER.email?USER.email:'';
- chip.className='tag '+(ROLE==='editor'?'ed':'vw');
+ chip.className='tag '+(ROLE==='editor'?'ed':'vw');$('#ximp').hidden=ROLE!=='editor';
  chip.textContent=ROLE==='editor'?'Editor':ROLE==='viewer'?'Read only':'Public visitor';
  note.textContent=ROLE==='editor'?em+' · can edit':ROLE==='viewer'?em+' · view only':'View only';
  btn.textContent=USER?'Sign out':'Sign in with Google';
