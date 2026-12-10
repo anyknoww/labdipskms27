@@ -337,13 +337,18 @@ let ROLE='public',USER=null,FBA=null,FBD=null,LOADED=false,EMPTYDB=false,unsub=n
 const newId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function showRO(){const b=$('#rob');b.classList.add('show');clearTimeout(showRO.h);showRO.h=setTimeout(()=>b.classList.remove('show'),11000)}
 function canEdit(){if(ROLE==='editor')return true;showRO();return false}
+async function denied(){
+ let still=false;try{await FBD.doc('private/check').get();still=true}catch(x){}
+ if(still){toast('The database refused this change. Reload the page and try again.',true)}
+ else{ROLE=USER?'viewer':'public';applyRole();showRO()}
+}
 const rowOut=r=>{const o={};for(const k in r)if(r[k]!==undefined)o[k]=r[k];return o};
 async function persist(rows){
  if(!FB_ON||!rows.length)return;
  const u={};rows.forEach(r=>u['rows.'+r.id]=rowOut(r));
  try{await FBD.doc('ld/main').update(u)}
  catch(e){
-  if(e&&e.code==='permission-denied'){ROLE=USER?'viewer':'public';applyRole();showRO()}
+  if(e&&e.code==='permission-denied'){await denied()}
   else toast('Could not save. Check your connection and try again.',true)
  }
 }
@@ -743,12 +748,14 @@ async function xApply(mode){
  const base=D.reduce((m,x)=>Math.max(m,x.ord??0),-1)+1;
  const out=rows.map((r,i)=>Object.assign({id:newId()+i,ord:(mode==='add'?base:0)+i,r1:'',r2:'',r3:''},r));
  try{
-  if(mode==='replace'){const map={};out.forEach(r=>map[r.id]=rowOut(r));await FBD.doc('ld/main').update({rows:map});D=out}
-  else{const u={};out.forEach(r=>u['rows.'+r.id]=rowOut(r));await FBD.doc('ld/main').update(u);D=D.concat(out)}
+  const was=EMPTYDB,ref=FBD.doc('ld/main');
+  if(mode==='replace'||was){const map={};out.forEach(r=>map[r.id]=rowOut(r));await (was?ref.set({rows:map}):ref.update({rows:map}));D=out}
+  else{const u={};out.forEach(r=>u['rows.'+r.id]=rowOut(r));await ref.update(u);D=D.concat(out)}
+  EMPTYDB=false;if(was)buildHead();
   sel.clear();open.clear();draw();renderPendingIf();
   toast(mode==='replace'?`Replaced all data with ${out.length} rows.`:`Added ${out.length} rows.`);
  }catch(e){
-  if(e&&e.code==='permission-denied'){ROLE=USER?'viewer':'public';applyRole();showRO()}
+  if(e&&e.code==='permission-denied'){await denied()}
   else toast('Could not save the import. Check your connection and try again.',true)
  }
 }
