@@ -4,10 +4,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: sticky toolbar over a full-width data grid; frozen checkbox, row controls and article columns; side drawer for editing. Indigo accent on cool paper, status colors only for state. */
-:root{--bg:#F6F4EA;--surface:#FFFFFF;--sunken:#EEE7DA;--hover:#F4EFE3;--ink:#3E342F;--muted:#6F6056;--line:#E3D8C9;--accent:#956C58;--accent-ink:#7A5442;--accent-soft:#F1E5DA;--on-accent:#FFFFFF;--tan:#CDA890;--tan-soft:#DBC8B6;--hdr:#3E342F;--hdr-ink:#F6F4EA;--hdr-muted:#DBC8B6;--hdr-line:rgba(246,244,234,.18);--hdr-hover:rgba(246,244,234,.10);--crit:#B3261E;--crit-soft:#FBE7E4;--warn:#8A5700;--warn-soft:#FBF0D9;--ok:#1F6B4B;--ok-soft:#E0F0E6;--info:#4F6F86;--info-soft:#E6EDF1;--new:#8A4A5E;--new-soft:#F4E4E8;--mute-soft:#EAE3D7;--f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1F1A17;--surface:#2C2420;--sunken:#251F1C;--hover:#352B26;--ink:#F6F4EA;--muted:#BBA999;--line:#463A33;--accent:#CDA890;--accent-ink:#DBC8B6;--accent-soft:#43342C;--on-accent:#2A211D;--tan:#CDA890;--tan-soft:#DBC8B6;--hdr:#3E342F;--hdr-ink:#F6F4EA;--hdr-muted:#DBC8B6;--hdr-line:rgba(246,244,234,.18);--hdr-hover:rgba(246,244,234,.10);--crit:#FF9488;--crit-soft:#3B1E1B;--warn:#E8B25A;--warn-soft:#3A2D14;--ok:#6FCFA0;--ok-soft:#1B3328;--info:#8FB3CC;--info-soft:#23323C;--new:#E9A3B6;--new-soft:#3D262E;--mute-soft:#352C27;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1F1A17;--surface:#2C2420;--sunken:#251F1C;--hover:#352B26;--ink:#F6F4EA;--muted:#BBA999;--line:#463A33;--accent:#CDA890;--accent-ink:#DBC8B6;--accent-soft:#43342C;--on-accent:#2A211D;--tan:#CDA890;--tan-soft:#DBC8B6;--hdr:#3E342F;--hdr-ink:#F6F4EA;--hdr-muted:#DBC8B6;--hdr-line:rgba(246,244,234,.18);--hdr-hover:rgba(246,244,234,.10);--crit:#FF9488;--crit-soft:#3B1E1B;--warn:#E8B25A;--warn-soft:#3A2D14;--ok:#6FCFA0;--ok-soft:#1B3328;--info:#8FB3CC;--info-soft:#23323C;--new:#E9A3B6;--new-soft:#3D262E;--mute-soft:#352C27;color-scheme:dark}
+/* Layout: sticky toolbar over a full-width data grid; frozen checkbox, row controls and article columns; side drawer for editing. Trello-style light surfaces with a clay SKIMS accent, status colors only for state. */
+:root{--bg:#F4F5F7;--surface:#FFFFFF;--sunken:#F1F2F4;--hover:#F4F5F7;--ink:#172B4D;--muted:#626F86;--line:#DCDFE4;--accent:#956C58;--accent-ink:#7A5442;--accent-soft:#F6EEE9;--on-accent:#FFFFFF;--tan:#CDA890;--tan-soft:#DBC8B6;--hdr:#3E342F;--hdr-ink:#F6F4EA;--hdr-muted:#DBC8B6;--hdr-line:rgba(246,244,234,.18);--hdr-hover:rgba(246,244,234,.10);--crit:#AE2E24;--crit-soft:#FFECEB;--warn:#7F5F01;--warn-soft:#FFF7D6;--ok:#216E4E;--ok-soft:#DFFCF0;--info:#0055CC;--info-soft:#E9F2FF;--new:#5E4DB2;--new-soft:#F3F0FF;--mute-soft:#F1F2F4;--f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1D2125;--surface:#22272B;--sunken:#1D2125;--hover:#2C333A;--ink:#C7D1DB;--muted:#8C9BAB;--line:#38414A;--accent:#CDA890;--accent-ink:#DBC8B6;--accent-soft:#3A302B;--on-accent:#2A211D;--tan:#CDA890;--tan-soft:#DBC8B6;--hdr:#3E342F;--hdr-ink:#F6F4EA;--hdr-muted:#DBC8B6;--hdr-line:rgba(246,244,234,.18);--hdr-hover:rgba(246,244,234,.10);--crit:#F87168;--crit-soft:#42221F;--warn:#E2B203;--warn-soft:#38300F;--ok:#4BCE97;--ok-soft:#1C3329;--info:#85B8FF;--info-soft:#1C2B41;--new:#B8ACF6;--new-soft:#2B273F;--mute-soft:#2C333A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1D2125;--surface:#22272B;--sunken:#1D2125;--hover:#2C333A;--ink:#C7D1DB;--muted:#8C9BAB;--line:#38414A;--accent:#CDA890;--accent-ink:#DBC8B6;--accent-soft:#3A302B;--on-accent:#2A211D;--tan:#CDA890;--tan-soft:#DBC8B6;--hdr:#3E342F;--hdr-ink:#F6F4EA;--hdr-muted:#DBC8B6;--hdr-line:rgba(246,244,234,.18);--hdr-hover:rgba(246,244,234,.10);--crit:#F87168;--crit-soft:#42221F;--warn:#E2B203;--warn-soft:#38300F;--ok:#4BCE97;--ok-soft:#1C3329;--info:#85B8FF;--info-soft:#1C2B41;--new:#B8ACF6;--new-soft:#2B273F;--mute-soft:#2C333A;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:13px;line-height:1.45}
 .wrap{max-width:1680px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -82,7 +82,7 @@ th[aria-sort="ascending"] .th-b,th[aria-sort="descending"] .th-b{color:var(--acc
 .s{position:sticky;z-index:2}
 th.s{z-index:5;background:var(--sunken)}
 .s0{left:0}.s1{left:40px}.s2{left:104px}.s3{left:var(--l3,294px)}
-.sh .s3{box-shadow:1px 0 0 var(--line),6px 0 10px -6px rgba(62,52,47,.25)}
+.sh .s3{box-shadow:1px 0 0 var(--line),6px 0 10px -6px rgba(9,30,66,.18)}
 .tl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sp{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;border-radius:5px;padding:2px 8px;background:var(--sunken);color:var(--muted)}
 .sp.ok{background:var(--ok-soft);color:var(--ok)}.sp.warn{background:var(--warn-soft);color:var(--warn)}.sp.crit{background:var(--crit-soft);color:var(--crit)}.sp.info{background:var(--info-soft);color:var(--info)}
@@ -130,13 +130,13 @@ tr.detail td{padding:0;height:auto;white-space:normal;background:var(--sunken);b
 .rd dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .rd.empty-r{opacity:.55}
 /* bulk bar */
-#bulk{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;display:flex;gap:6px;align-items:center;box-shadow:0 8px 28px rgba(62,52,47,.3);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .22s;z-index:30;max-width:calc(100vw - 24px);flex-wrap:wrap}
+#bulk{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 10px 8px 16px;display:flex;gap:6px;align-items:center;box-shadow:0 8px 24px rgba(9,30,66,.3);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .22s;z-index:30;max-width:calc(100vw - 24px);flex-wrap:wrap}
 #bulk.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 #bulk b{margin-right:8px;font-variant-numeric:tabular-nums}
 #bulk button{background:transparent;border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:6px;padding:5px 10px;font-size:12.5px;transition:background .15s}
 #bulk button:hover{background:rgba(255,255,255,.14)}
 /* popover */
-#pop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(62,52,47,.22);padding:5px;min-width:190px;max-height:min(360px,70vh);overflow:auto;animation:pin .12s ease-out}
+#pop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(9,30,66,.2);padding:5px;min-width:190px;max-height:min(360px,70vh);overflow:auto;animation:pin .12s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(-4px)}}
 .mi{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:6px 8px;border-radius:5px;font-size:12.5px}
 .mi:hover,.mi:focus-visible{background:var(--hover);outline:none}
@@ -148,7 +148,7 @@ tr.detail td{padding:0;height:auto;white-space:normal;background:var(--sunken);b
 .coll{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:5px;font-size:12.5px;cursor:pointer}
 .coll:hover{background:var(--hover)}
 /* drawer */
-#scrim{position:fixed;inset:0;background:rgba(62,52,47,.38);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+#scrim{position:fixed;inset:0;background:rgba(9,30,66,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 #scrim.on{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--surface);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #drawer.on{transform:none}
@@ -203,11 +203,14 @@ fieldset legend{font-family:var(--f-head);font-weight:600;font-size:12.5px;paddi
 .srow .f-cc select:has(option[value=""]:checked){color:var(--muted)}
 .srow .brand{margin-left:auto;align-self:center;display:flex;align-items:center;padding:0 12px 0 16px;color:var(--accent-ink);opacity:.95}
 .srow .brand svg{height:26px;width:auto;display:block}
-.btn.add{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 15px 0 12px;background:var(--surface);color:var(--accent-ink);border:1px solid var(--accent);white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s,transform .1s}
+.btn.add{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 15px 0 12px;background:var(--surface);color:var(--accent-ink);border:1px solid var(--accent);white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s,transform .1s}
 .btn.add:hover{filter:none;background:var(--accent-soft)}
 .btn.add:active,.btn.add.on,.btn.add.on:hover{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 8px rgba(149,108,88,.3)}
 .btn.add:active{transform:scale(.97)}
 .srow{gap:8px}
+#f_clonesrc{width:100%}
+.clonepick{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.clonepick .hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
 .tool{padding:7px 10px;gap:6px}
 .trow .ghost{padding:2px 10px;font-size:12px}
 .trow .seg button{padding:3px 10px}
@@ -267,12 +270,12 @@ body.lock #p-pend:not(.hid){flex:1;min-height:0;overflow:auto;overscroll-behavio
 .strip b{color:var(--hdr-ink)}
 /* smooth, Trello-like interactions */
 .btn,.ghost,.ib,.fc,.seg button,nav.tabs a,.mi,#bulk button,.th-b{transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.2,.7,.2,1),filter .18s}
-.btn:hover,.ghost:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(62,52,47,.16)}
+.btn:hover,.ghost:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(9,30,66,.14)}
 .btn:active,.ghost:active,.ib:active,.fc:active{transform:translateY(0) scale(.97);box-shadow:none}
 input:hover:not(:focus),select:hover:not(:focus){border-color:var(--tan)}
 .grid td{transition:background .18s ease}
 .rd{transition:box-shadow .2s ease,border-color .2s ease}
-.rd:hover{border-color:var(--tan-soft);box-shadow:0 2px 8px rgba(62,52,47,.08)}
+.rd:hover{border-color:var(--tan-soft);box-shadow:0 1px 4px rgba(9,30,66,.10)}
 .fseg .fc:hover{background:var(--accent-soft)}
 .fc[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--tan)}
 .ck{transition:transform .15s}.ck:active{transform:scale(.88)}
@@ -313,7 +316,8 @@ input:hover:not(:focus),select:hover:not(:focus){border-color:var(--tan)}
     <section id="p-data">
       <div class="tool">
         <div class="srow">
-          <button class="btn add" id="add" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add LD Request</span></button>
+          <button class="btn add" id="clone" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Clone LD</span></button>
+          <button class="btn add" id="add" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add New LD</span></button>
           <div class="field sfield f-item"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qi" placeholder="Search Article" aria-label="Search Article" autocomplete="off"></div>
           <div class="field sfield f-color"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qc" placeholder="Search Color" aria-label="Search Color" autocomplete="off"></div>
           <div class="field sfield f-sik"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qs" placeholder="Search SIK/HIK" aria-label="Search SIK/HIK" autocomplete="off"></div>
@@ -576,6 +580,7 @@ $('#qt').addEventListener('change',()=>draw());
 $('#fchips').addEventListener('click',e=>{const b=e.target.closest('[data-chip]');if(!b)return;fchip=b.dataset.chip;draw()});
 $('#clr').onclick=()=>{['qi','qc','qs','qt'].forEach(i=>$('#'+i).value='');fchip='ACTIVE';draw()};
 $('#add').onclick=()=>openDrawer(null);
+$('#clone').onclick=()=>openDrawer(null,true);
 $('#reset').onclick=()=>{load(true)};
 $$('.seg button').forEach(b=>b.onclick=()=>{DENS=b.dataset.d;store.set('ld.dens',DENS);$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#gridcard').className='card '+(DENS==='compact'?'compact':'')});
 $('#cols').onclick=e=>{const a=e.currentTarget;showPop(a,`<div style="padding:4px 8px 6px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Show columns</div>`+COLS.map(c=>`<label class="coll"><input type="checkbox" data-k="${c.k}" ${HID.has(c.k)?'':'checked'} ${c.sticky?'disabled':''}>${esc(c.t)}</label>`).join(''),p=>{p.onchange=ev=>{const k=ev.target.dataset.k;ev.target.checked?HID.delete(k):HID.add(k);store.set('ld.hid',[...HID]);buildHead();draw()}})};
@@ -589,25 +594,44 @@ $('#bulk').addEventListener('click',async e=>{
 });
 
 /* ---------- drawer ---------- */
-let editId=null;
+let editId=null,cloning=false;
 const F_TXT=[['article','Article','w'],['color','Color'],['cc','CC type','sel'],['season','Season'],['collection','Collection'],['sik','SIK / HIK'],['reqtime','SKIMS requested','date'],['reqlab','Request to lab','date'],['reclab','Receive from lab','date']];
-function openDrawer(id){
- editId=id;const r=id?byId(id):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
- $('#dtitle').textContent=id?'Edit '+splitP(r.article)[0]:'Add LD request';
+function openDrawer(id,clone){
+ editId=id;cloning=!!clone&&!id;const r=id?byId(id):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
+ $('#dtitle').textContent=id?'Edit '+splitP(r.article)[0]:cloning?'Clone LD':'Add LD request';
  const inp=(k,l,t,cls)=>{let h='';if(t==='sel')h=`<select id="f_${k}" name="${k}">${['SOLID','HEATHER','PRINT'].map(o=>`<option ${r[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;else if(t==='date')h=`<input id="f_${k}" name="${k}" type="date" value="${ISO.test(r[k]||'')?r[k]:''}">`;else h=`<input id="f_${k}" name="${k}" value="${esc(r[k]||'')}">`;return `<div class="${cls||''}"><label for="f_${k}">${l}</label>${h}</div>`};
  const dv=k=>ISO.test(r[k]||'')?r[k]:'';
  const round=n=>`<fieldset><legend>${['1st','2nd','3rd'][n-1]} submission</legend><div class="fg"><div><label for="f_d${n}">Sent date</label><input id="f_d${n}" name="d${n}" type="date" value="${dv('d'+n)}"></div><div><label for="f_awb${n}">AWB</label><input id="f_awb${n}" name="awb${n}" value="${esc(r['awb'+n]||'')}"></div><div><label for="f_s${n}">Status</label><select id="f_s${n}" name="s${n}">${[...new Set(['',...SOPT[n],r['s'+n]||''])].map(o=>`<option value="${esc(o)}" ${r['s'+n]===o?'selected':''}>${esc(o)||'—'}</option>`).join('')}</select></div><div class="w"><label for="f_c${n}">Comment</label><textarea id="f_c${n}" name="c${n}">${esc(r['c'+n]||'')}</textarea></div></div></fieldset>`;
- $('#dform').innerHTML=`<fieldset><legend>Request</legend><div class="fg">${F_TXT.map(([k,l,t])=>inp(k,l,t,t==='w'?'w':'')).join('')}<div class="w"><label for="f_final">Final approved</label><select id="f_final" name="final">${['',...FIN].map(o=>`<option value="${esc(o)}" ${r.final===o?'selected':''}>${o||'No status'}</option>`).join('')}</select></div></div></fieldset>${round(1)}${round(2)}${round(3)}<fieldset><legend>Notes</legend><div class="fg"><div class="w"><label for="f_note">Latest status</label><textarea id="f_note" name="note">${esc(r.note||'')}</textarea></div><div><label for="f_stdna">Color STND available</label><select id="f_stdna" name="stdna">${['','NO'].map(o=>`<option value="${o}" ${r.stdna===o?'selected':''}>${o||'—'}</option>`).join('')}</select></div><div><label for="f_remark">Remark</label><input id="f_remark" name="remark" value="${esc(r.remark||'')}"></div></div></fieldset>`;
- $('#add').classList.toggle('on',!id);$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');setTimeout(()=>$('#f_article').focus(),260);
+ $('#dform').innerHTML=(cloning?clonePick():'')+`<fieldset><legend>Request</legend><div class="fg">${F_TXT.map(([k,l,t])=>inp(k,l,t,t==='w'?'w':'')).join('')}<div class="w"><label for="f_final">Final approved</label><select id="f_final" name="final">${['',...FIN].map(o=>`<option value="${esc(o)}" ${r.final===o?'selected':''}>${o||'No status'}</option>`).join('')}</select></div></div></fieldset>${round(1)}${round(2)}${round(3)}<fieldset><legend>Notes</legend><div class="fg"><div class="w"><label for="f_note">Latest status</label><textarea id="f_note" name="note">${esc(r.note||'')}</textarea></div><div><label for="f_stdna">Color STND available</label><select id="f_stdna" name="stdna">${['','NO'].map(o=>`<option value="${o}" ${r.stdna===o?'selected':''}>${o||'—'}</option>`).join('')}</select></div><div><label for="f_remark">Remark</label><input id="f_remark" name="remark" value="${esc(r.remark||'')}"></div></div></fieldset>`;
+ $('#add').classList.toggle('on',!id&&!cloning);$('#clone').classList.toggle('on',cloning);$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');setTimeout(()=>$(cloning?'#f_clonesrc':'#f_article').focus(),260);
+ if(cloning)wireClone();
 }
-function closeDrawer(){$('#add').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
+/* ---------- clone LD: pick an existing record, fill the form, save as a new record ---------- */
+let CLONEMAP={};
+function clonePick(){
+ CLONEMAP={};const seen={};
+ const opts=D.filter(r=>r.article).map(r=>{let l=[r.article,r.color||'-',r.sik].filter(Boolean).join(' | ');seen[l]=(seen[l]||0)+1;if(seen[l]>1)l+=' ('+seen[l]+')';CLONEMAP[l]=r.id;return `<option value="${esc(l)}"></option>`}).join('');
+ return `<fieldset class="clonepick"><legend>Clone from</legend><div class="fg"><div class="w"><label for="f_clonesrc">Existing LD to clone</label><input id="f_clonesrc" list="clonel" placeholder="Search Article, Color or SIK/HIK" autocomplete="off"><datalist id="clonel">${opts}</datalist><p class="hint" id="clonehint">Pick a record. Its details fill the form below. Edit anything, then Save to create a new LD. The original stays unchanged.</p></div></div></fieldset>`;
+}
+function cloneFill(src){
+ [...$('#dform').elements].forEach(el=>{const k=el.name;if(!k)return;let v=src[k]==null?'':String(src[k]);
+  if(el.type==='date'&&!ISO.test(v))v='';
+  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))el.add(new Option(v||'—',v));
+  el.value=v});
+}
+function wireClone(){
+ const inp=$('#f_clonesrc');
+ const pick=()=>{const id=CLONEMAP[inp.value];if(!id)return;const src=byId(id);if(!src)return;cloneFill(src);$('#clonehint').textContent='Filled from '+splitP(src.article)[0]+' · '+(src.color||'no color')+'. Edit anything below, then Save to add it as a new LD.'};
+ inp.addEventListener('input',pick);inp.addEventListener('change',pick);
+}
+function closeDrawer(){$('#add').classList.remove('on');$('#clone').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
 $('#scrim').onclick=closeDrawer;$('#dx').onclick=closeDrawer;$('#dcancel').onclick=closeDrawer;
 $('#dsave').onclick=()=>{
  if(!canEdit())return;
  const f=new FormData($('#dform')),o={};for(const [k,v] of f.entries())o[k]=String(v).trim();
  if(!o.article){toast('Article is required.',true);$('#f_article').focus();return}
  if(editId){const r=byId(editId);Object.assign(r,o);persist([r]);closeDrawer();draw();const t=rowEl(editId);if(t){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1400)}toast('Saved '+splitP(o.article)[0])}
- else{const r=Object.assign({id:newId(),ord:D.reduce((m,x)=>Math.min(m,x.ord??0),0)-1,s1:'',s2:'',s3:'',stdna:'',remark:'',r1:'',r2:'',r3:''},o);D.unshift(r);persist([r]);fchip='ACTIVE';closeDrawer();draw();$('#tw').scrollTop=0;const t=rowEl(r.id);t&&(t.classList.add('flash'),setTimeout(()=>t.classList.remove('flash'),1400));toast('Added '+splitP(o.article)[0])}
+ else{const r=Object.assign({id:newId(),ord:D.reduce((m,x)=>Math.min(m,x.ord??0),0)-1,s1:'',s2:'',s3:'',stdna:'',remark:'',r1:'',r2:'',r3:''},o);D.unshift(r);persist([r]);fchip='ACTIVE';closeDrawer();draw();$('#tw').scrollTop=0;const t=rowEl(r.id);t&&(t.classList.add('flash'),setTimeout(()=>t.classList.remove('flash'),1400));toast((cloning?'Cloned ':'Added ')+splitP(o.article)[0])}
  renderPendingIf();
 };
 
