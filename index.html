@@ -81,7 +81,7 @@ th[aria-sort="ascending"] .th-b,th[aria-sort="descending"] .th-b{color:var(--acc
 .grid tbody tr:focus-visible td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .s{position:sticky;z-index:2}
 th.s{z-index:5;background:var(--sunken)}
-.s0{left:0}.s1{left:40px}.s2{left:104px}.s3{left:var(--l3,294px)}
+.s0{left:0}.s1{left:40px}.s2{left:76px}.s3{left:var(--l3,294px)}
 .sh .s3{box-shadow:1px 0 0 var(--line),6px 0 10px -6px rgba(9,30,66,.18)}
 .tl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sp{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;border-radius:5px;padding:2px 8px;background:var(--sunken);color:var(--muted)}
@@ -92,7 +92,8 @@ th.s{z-index:5;background:var(--sunken)}
 .ib:hover{background:var(--accent-soft);color:var(--accent-ink)}
 .chev[aria-expanded="true"] svg{transform:rotate(90deg)}
 .chev svg{transition:transform .2s}
-.grid td.s1{padding:0 2px;font-size:0;text-overflow:clip}
+.grid td.s1{padding:0 4px;font-size:0;text-overflow:clip}
+.chev.pin{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--tan-soft)}
 .cc{display:inline-block;font-size:11.5px;font-weight:600;border-radius:4px;padding:1px 7px;background:var(--sunken);color:var(--muted)}
 .cc.SOLID{background:var(--info-soft);color:var(--info)}
 .cc.HEATHER{background:var(--accent-soft);color:var(--accent-ink)}
@@ -512,7 +513,7 @@ const CELL={
 });
 function rowHTML(r,q){
  const s=sel.has(r.id),o=open.has(r.id);
- return `<tr data-id="${esc(r.id)}" tabindex="-1" class="${s?'sel ':''}${r.final==='DROPPED'?'dim ':''}"><td class="s s0"><input type="checkbox" class="ck" ${s?'checked':''} aria-label="Select row"></td><td class="s s1"><button class="ib chev" data-act="open" type="button" aria-expanded="${o}" aria-label="Show submissions">${ic.chev}</button><button class="ib" data-act="edit" type="button" aria-label="Edit request">${ic.edit}</button></td>${visCols().map(c=>`<td class="${c.sticky?'s s'+(c.sticky+1):''}"${TT.has(c.k)?` title="${esc(String(r[c.k]||''))}"`:''}>${CELL[c.k](r,q)}</td>`).join('')}</tr>`;
+ return `<tr data-id="${esc(r.id)}" tabindex="-1" class="${s?'sel ':''}${r.final==='DROPPED'?'dim ':''}"><td class="s s0"><input type="checkbox" class="ck" ${s?'checked':''} aria-label="Select row"></td><td class="s s1"><button class="ib chev${PIN.has(r.id)?' pin':''}" data-act="open" type="button" aria-expanded="${o}" aria-label="Show submissions (click to keep open)">${ic.chev}</button></td>${visCols().map(c=>`<td class="${c.sticky?'s s'+(c.sticky+1):''}"${TT.has(c.k)?` title="${esc(String(r[c.k]||''))}"`:''}>${CELL[c.k](r,q)}</td>`).join('')}</tr>`;
 }
 function detailHTML(r,on){
  const rd=n=>{const has=r['d'+n]||r['awb'+n]||r['c'+n]||r['s'+n];return `<div class="rd ${has?'':'empty-r'}"><h4>${['1st','2nd','3rd'][n-1]} submission ${r['s'+n]?`<span class="pill info">${esc(r['s'+n])}</span>`:''}</h4>${has?`<dl><dt>Sent</dt><dd>${r['d'+n]?fdate(r['d'+n]):'—'}</dd><dt>AWB</dt><dd class="code">${esc(r['awb'+n]||'—')}</dd><dt>Comment</dt><dd>${esc(r['c'+n]||'—')}</dd></dl>`:'<span class="muted small">Not sent yet.</span>'}</div>`};
@@ -520,11 +521,11 @@ function detailHTML(r,on){
 }
 
 /* ---------- grid build + render ---------- */
-function totalW(){return 40+64+visCols().reduce((a,c)=>a+wOf(c),0)}
-function setSticky(){$('#grid').style.setProperty('--l3',(104+wOf(COLS[0]))+'px')}
+function totalW(){return 40+36+visCols().reduce((a,c)=>a+wOf(c),0)}
+function setSticky(){$('#grid').style.setProperty('--l3',(76+wOf(COLS[0]))+'px')}
 function buildHead(){
  const vc=visCols();
- $('#grid').innerHTML=`<colgroup><col style="width:40px"><col style="width:64px">${vc.map(c=>`<col data-k="${c.k}" style="width:${wOf(c)}px">`).join('')}</colgroup><thead><tr><th class="s s0"><input type="checkbox" class="ck" id="sall" aria-label="Select all visible rows"></th><th class="s s1"></th>${vc.map(c=>`<th ${c.sticky?`class="s s${c.sticky+1}"`:''} data-k="${c.k}" aria-sort="${sortS.k===c.k?(sortS.dir>0?'ascending':'descending'):'none'}" style="position:sticky"><button class="th-b" data-act="sort" data-k="${c.k}" type="button"><span class="tl">${esc(c.t)}</span><span class="si">${sortS.k===c.k?(sortS.dir>0?'↑':'↓'):'↕'}</span></button><span class="rz" data-k="${c.k}"></span></th>`).join('')}</tr></thead><tbody id="tb"></tbody>`;
+ $('#grid').innerHTML=`<colgroup><col style="width:40px"><col style="width:36px">${vc.map(c=>`<col data-k="${c.k}" style="width:${wOf(c)}px">`).join('')}</colgroup><thead><tr><th class="s s0"><input type="checkbox" class="ck" id="sall" aria-label="Select all visible rows"></th><th class="s s1"></th>${vc.map(c=>`<th ${c.sticky?`class="s s${c.sticky+1}"`:''} data-k="${c.k}" aria-sort="${sortS.k===c.k?(sortS.dir>0?'ascending':'descending'):'none'}" style="position:sticky"><button class="th-b" data-act="sort" data-k="${c.k}" type="button"><span class="tl">${esc(c.t)}</span><span class="si">${sortS.k===c.k?(sortS.dir>0?'↑':'↓'):'↕'}</span></button><span class="rz" data-k="${c.k}"></span></th>`).join('')}</tr></thead><tbody id="tb"></tbody>`;
  $('#grid').style.width=totalW()+'px';setSticky();
  $('#gridcard').className='card '+(DENS==='compact'?'compact':'');
 }
@@ -562,6 +563,34 @@ function patchRow(id,flash){
  if(flash){nt.classList.add('flash');setTimeout(()=>nt.classList.remove('flash'),1400)}
  renderChips(baseFilter(Q()));selSync();
 }
+let PIN=new Set(),peek=null,peekT=null,peekC=null;
+const canHover=matchMedia('(hover:hover) and (pointer:fine)');
+function setPin(id,on){on?PIN.add(id):PIN.delete(id);const tr=rowEl(id),b=tr&&tr.querySelector('.chev');b&&b.classList.toggle('pin',on)}
+/* click (or Enter) on the arrow: peeking row gets pinned, pinned row closes, closed row opens pinned */
+function clickOpen(id,instant){
+ clearTimeout(peekT);
+ if(PIN.has(id)){setPin(id,false);if(peek===id)peek=null;if(open.has(id))toggleOpen(id,instant)}
+ else{setPin(id,true);if(peek===id)peek=null;if(!open.has(id))toggleOpen(id,instant)}
+}
+function closePeek(){clearTimeout(peekC);if(peek&&!PIN.has(peek)&&open.has(peek))toggleOpen(peek);peek=null}
+const regionOf=el=>{const t=el&&el.closest&&el.closest('#grid tbody tr');return t?(t.dataset.id||t.dataset.for||null):null};
+$('#grid').addEventListener('pointerover',e=>{
+ if(!canHover.matches)return;
+ const id=regionOf(e.target);
+ if(peek&&id===peek)clearTimeout(peekC);
+ const c=e.target.closest('.chev');if(!c||!id||open.has(id))return;
+ clearTimeout(peekT);peekT=setTimeout(()=>{if(open.has(id))return;closePeek();peek=id;toggleOpen(id)},120);
+});
+$('#grid').addEventListener('pointerout',e=>{
+ if(!canHover.matches)return;
+ const c=e.target.closest('.chev');if(c&&!c.contains(e.relatedTarget))clearTimeout(peekT);
+ if(!peek)return;
+ if(regionOf(e.relatedTarget)===peek)return;
+ clearTimeout(peekC);peekC=setTimeout(closePeek,160);
+});
+$('#grid').addEventListener('pointerleave',()=>{clearTimeout(peekT);if(peek){clearTimeout(peekC);peekC=setTimeout(closePeek,160)}});
+/* clicking inside a peeked panel (e.g. its Edit button) keeps it open */
+$('#grid').addEventListener('pointerdown',e=>{const d=e.target.closest('tr.detail');if(d&&d.dataset.for===peek){setPin(peek,true);peek=null}});
 function toggleOpen(id,instant){
  const tr=rowEl(id);if(!tr)return;const r=byId(id),btn=tr.querySelector('.chev');
  if(open.has(id)){open.delete(id);btn.setAttribute('aria-expanded','false');const d=tr.nextElementSibling;if(d&&d.dataset.for===id){if(instant){d.remove()}else{d.querySelector('.dwrap').classList.remove('on');setTimeout(()=>{if(!open.has(id))d.remove()},200)}}}
@@ -611,7 +640,7 @@ $('#grid').addEventListener('click',e=>{
  if(act==='sort'){const k=b.dataset.k;if(sortS.k!==k)sortS={k,dir:1};else if(sortS.dir===1)sortS.dir=-1;else sortS={k:null,dir:1};buildHead();draw();return}
  if(!tr&&act!=='edit2')return;
  const id=tr?tr.dataset.id:b.dataset.id;
- if(act==='open')toggleOpen(id);
+ if(act==='open')clickOpen(id);
  if(act==='edit'||act==='edit2')openDrawer(id);
  if(act==='final'){const r=byId(id);finalMenu(b,r.final,v=>setFinal(id,v))}
 });
@@ -622,7 +651,7 @@ $('#grid').addEventListener('keydown',e=>{
  const rows=$$('#grid tr[data-id]'),i=rows.indexOf(tr);
  if(e.key==='ArrowDown'&&rows[i+1]){e.preventDefault();rows[i+1].focus()}
  else if(e.key==='ArrowUp'&&rows[i-1]){e.preventDefault();rows[i-1].focus()}
- else if(e.target===tr&&e.key==='Enter'){e.preventDefault();toggleOpen(tr.dataset.id,true)}
+ else if(e.target===tr&&e.key==='Enter'){e.preventDefault();clickOpen(tr.dataset.id,true)}
  else if(e.target===tr&&e.key===' '){e.preventDefault();const ck=tr.querySelector('.ck');ck.dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:e.shiftKey}));}
  else if(e.target===tr&&e.key.toLowerCase()==='e'){openDrawer(tr.dataset.id)}
 });
@@ -817,7 +846,7 @@ async function load(again){
  if(FB_ON){LOADED=false;subscribe();if(again)toast('Refreshed from the database.');return}
  $('#grid').innerHTML=`<tbody><tr><td><div class="empty"><b>Loading requests…</b>Fetching the lab dip list.</div></td></tr></tbody>`;
  try{const res=await fetch('data.json');D=await res.json()}catch(e){D=[];$('#grid').innerHTML=`<tbody><tr><td><div class="empty"><b>Could not load data</b>Reload the page to try again.</div></td></tr></tbody>`;return}
- sel.clear();open.clear();PDONE=new Set();ETAM={};buildHead();draw();setCW();route();
+ sel.clear();open.clear();PIN.clear();peek=null;PDONE=new Set();ETAM={};buildHead();draw();setCW();route();
  if(again)toast(`Reloaded ${D.length} requests.`);
 }
 
@@ -907,7 +936,7 @@ async function xApply(mode){
   if(mode==='replace'||was){const map={};out.forEach(r=>map[r.id]=rowOut(r));await (was?ref.set({rows:map}):ref.update({rows:map}));D=out}
   else{const u={};out.forEach(r=>u['rows.'+r.id]=rowOut(r));await ref.update(u);D=D.concat(out)}
   EMPTYDB=false;if(was)buildHead();
-  sel.clear();open.clear();draw();renderPendingIf();
+  sel.clear();open.clear();PIN.clear();peek=null;draw();renderPendingIf();
   toast(mode==='replace'?`Replaced all data with ${out.length} rows.`:`Added ${out.length} rows.`);
  }catch(e){
   if(e&&e.code==='permission-denied'){await denied()}
@@ -951,7 +980,7 @@ async function seedDb(){
 }
 async function staticFallback(){
  try{const res=await fetch('data.json');D=await res.json();D.forEach((r,i)=>r.ord=i)}catch(e){D=[]}
- LOADED=true;sel.clear();open.clear();buildHead();draw();setCW();route();$('#srcnote').textContent='Offline copy · view only';
+ LOADED=true;sel.clear();open.clear();PIN.clear();peek=null;buildHead();draw();setCW();route();$('#srcnote').textContent='Offline copy · view only';
 }
 function subscribe(){
  if(unsub)unsub();
@@ -963,7 +992,7 @@ function subscribe(){
   const first=!LOADED||EMPTYDB;EMPTYDB=false;
   const rows=Object.values((snap.data()||{}).rows||{}).sort((a,b)=>(a.ord??0)-(b.ord??0));
   D=rows;LOADED=true;
-  if(first){sel.clear();open.clear();PDONE=new Set();ETAM={};buildHead();draw();setCW();route()}
+  if(first){sel.clear();open.clear();PIN.clear();peek=null;PDONE=new Set();ETAM={};buildHead();draw();setCW();route()}
   else{draw();renderPendingIf();if(cur()==='mail')renderMail()}
  },err=>{clearTimeout(to);if(!LOADED)staticFallback()});
 }
