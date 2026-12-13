@@ -298,10 +298,10 @@ body.lock #p-pend:not(.hid){flex:1;min-height:0;overflow:auto;overscroll-behavio
 /* chevrons rotate with the panel they open */
 .chev svg,.ps-chev svg{transition:transform .2s var(--ease-out)}
 /* expanding submission rows and pending sections: open 240ms, close faster */
-.dwrap{transition:grid-template-rows .18s var(--ease-out)}
-.dwrap.on{transition-duration:.24s}
+.dwrap{transition:grid-template-rows .14s var(--ease-out)}
+.dwrap.on{transition-duration:.18s}
 .dwrap>div>.dinner{opacity:0;transform:translateY(-4px);transition:opacity .12s ease,transform .18s var(--ease-out)}
-.dwrap.on>div>.dinner{opacity:1;transform:none;transition-duration:.2s,.24s;transition-delay:.04s}
+.dwrap.on>div>.dinner{opacity:1;transform:none;transition-duration:.14s,.18s;transition-delay:0s}
 .dwrap.instant,.dwrap.instant .dinner{transition:none!important}
 .ps-body{transition:grid-template-rows .2s var(--ease-out)}
 .ps.open .ps-body{transition-duration:.26s}
@@ -564,7 +564,7 @@ function patchRow(id,flash){
  renderChips(baseFilter(Q()));selSync();
 }
 let PIN=new Set(),peek=null,peekT=null,peekC=null;
-const canHover=matchMedia('(hover:hover) and (pointer:fine)');
+const isMouse=e=>e.pointerType!=='touch';
 function setPin(id,on){on?PIN.add(id):PIN.delete(id);const tr=rowEl(id),b=tr&&tr.querySelector('.chev');b&&b.classList.toggle('pin',on)}
 /* click (or Enter) on the arrow: peeking row gets pinned, pinned row closes, closed row opens pinned */
 function clickOpen(id,instant){
@@ -575,25 +575,25 @@ function clickOpen(id,instant){
 function closePeek(){clearTimeout(peekC);if(peek&&!PIN.has(peek)&&open.has(peek))toggleOpen(peek);peek=null}
 const regionOf=el=>{const t=el&&el.closest&&el.closest('#grid tbody tr');return t?(t.dataset.id||t.dataset.for||null):null};
 $('#grid').addEventListener('pointerover',e=>{
- if(!canHover.matches)return;
+ if(!isMouse(e))return;
  const id=regionOf(e.target);
  if(peek&&id===peek)clearTimeout(peekC);
  const c=e.target.closest('.chev');if(!c||!id||open.has(id))return;
- clearTimeout(peekT);peekT=setTimeout(()=>{if(open.has(id))return;closePeek();peek=id;toggleOpen(id)},120);
+ clearTimeout(peekC);closePeek();peek=id;toggleOpen(id);
 });
 $('#grid').addEventListener('pointerout',e=>{
- if(!canHover.matches)return;
+ if(!isMouse(e))return;
  const c=e.target.closest('.chev');if(c&&!c.contains(e.relatedTarget))clearTimeout(peekT);
  if(!peek)return;
  if(regionOf(e.relatedTarget)===peek)return;
- clearTimeout(peekC);peekC=setTimeout(closePeek,160);
+ clearTimeout(peekC);peekC=setTimeout(closePeek,80);
 });
-$('#grid').addEventListener('pointerleave',()=>{clearTimeout(peekT);if(peek){clearTimeout(peekC);peekC=setTimeout(closePeek,160)}});
+$('#grid').addEventListener('pointerleave',()=>{if(peek){clearTimeout(peekC);peekC=setTimeout(closePeek,80)}});
 /* clicking inside a peeked panel (e.g. its Edit button) keeps it open */
 $('#grid').addEventListener('pointerdown',e=>{const d=e.target.closest('tr.detail');if(d&&d.dataset.for===peek){setPin(peek,true);peek=null}});
 function toggleOpen(id,instant){
  const tr=rowEl(id);if(!tr)return;const r=byId(id),btn=tr.querySelector('.chev');
- if(open.has(id)){open.delete(id);btn.setAttribute('aria-expanded','false');const d=tr.nextElementSibling;if(d&&d.dataset.for===id){if(instant){d.remove()}else{d.querySelector('.dwrap').classList.remove('on');setTimeout(()=>{if(!open.has(id))d.remove()},200)}}}
+ if(open.has(id)){open.delete(id);btn.setAttribute('aria-expanded','false');const d=tr.nextElementSibling;if(d&&d.dataset.for===id){if(instant){d.remove()}else{d.querySelector('.dwrap').classList.remove('on');setTimeout(()=>{if(!open.has(id))d.remove()},150)}}}
  else{open.add(id);btn.setAttribute('aria-expanded','true');const t=document.createElement('tbody');t.innerHTML=detailHTML(r,false);const d=t.firstElementChild;const prev=tr.nextElementSibling;if(prev&&prev.dataset.for===id)prev.remove();tr.after(d);const w=d.querySelector('.dwrap');if(instant){w.classList.add('instant','on');requestAnimationFrame(()=>w.classList.remove('instant'))}else requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('on')))}
 }
 function setCW(){const w=$('#tw').clientWidth-6;$('#tw').style.setProperty('--cw',Math.max(320,w)+'px')}
