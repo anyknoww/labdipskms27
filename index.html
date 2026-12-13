@@ -208,9 +208,7 @@ fieldset legend{font-family:var(--f-head);font-weight:600;font-size:12.5px;paddi
 .btn.add:active,.btn.add.on,.btn.add.on:hover{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 8px rgba(149,108,88,.3)}
 .btn.add:active{transform:scale(.97)}
 .srow{gap:8px}
-#f_clonesrc{width:100%}
-.clonepick{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
-.clonepick .hint{margin:6px 2px 0;font-size:12px;color:var(--muted)}
+
 .tool{padding:7px 10px;gap:6px}
 .trow .ghost{padding:2px 10px;font-size:12px}
 .trow .seg button{padding:3px 10px}
@@ -316,7 +314,6 @@ input:hover:not(:focus),select:hover:not(:focus){border-color:var(--tan)}
     <section id="p-data">
       <div class="tool">
         <div class="srow">
-          <button class="btn add" id="clone" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Clone LD</span></button>
           <button class="btn add" id="add" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add New LD</span></button>
           <div class="field sfield f-item"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qi" placeholder="Search Article" aria-label="Search Article" autocomplete="off"></div>
           <div class="field sfield f-color"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qc" placeholder="Search Color" aria-label="Search Color" autocomplete="off"></div>
@@ -327,7 +324,7 @@ input:hover:not(:focus),select:hover:not(:focus){border-color:var(--tan)}
         </div>
         <div class="trow">
           <div class="fseg" id="fchips" role="group" aria-label="Final approved filter"></div>
-          <div class="chips"><span class="count" id="cnt"></span><span class="seg" role="group" aria-label="Row density"><button type="button" data-d="cozy" aria-pressed="true">Comfortable</button><button type="button" data-d="compact" aria-pressed="false">Compact</button></span><button class="ghost" id="cols" type="button">Hide Fields</button><button class="ghost" id="copyv" type="button">Copy rows</button><button class="ghost icon" id="ximp" type="button" hidden data-tip="Import from Excel" aria-label="Import from Excel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button class="ghost icon" id="xexp" type="button" data-tip="Export to Excel" aria-label="Export to Excel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button><input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden></div>
+          <div class="chips"><span class="count" id="cnt"></span><span class="seg" role="group" aria-label="Row density"><button type="button" data-d="cozy" aria-pressed="true">Comfortable</button><button type="button" data-d="compact" aria-pressed="false">Compact</button></span><button class="ghost" id="cols" type="button">Hide Fields</button><button class="ghost icon" id="ximp" type="button" data-tip="Import from Excel" aria-label="Import from Excel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button class="ghost icon" id="xexp" type="button" data-tip="Export to Excel" aria-label="Export to Excel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button><input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden></div>
         </div>
       </div>
       <div class="card" style="margin-top:12px" id="gridcard">
@@ -513,7 +510,7 @@ function selSync(){
  const n=sel.size,vs=view.filter(r=>sel.has(r.id)).length,sa=$('#sall');
  if(sa){sa.checked=vs>0&&vs===view.length;sa.indeterminate=vs>0&&vs<view.length}
  const b=$('#bulk');b.classList.toggle('on',n>0);
- if(n)b.innerHTML=`<b>${n} selected</b><button data-bulk="final" type="button">Set final approved</button><button data-bulk="awb" type="button">Assign AWB</button><button data-bulk="copy" type="button">Copy rows</button><button data-bulk="clear" type="button" aria-label="Clear selection">&#10005;</button>`;
+ if(n)b.innerHTML=`<b>${n} selected</b><button data-bulk="final" type="button">Set final approved</button><button data-bulk="clone" type="button">Clone LD</button><button data-bulk="copy" type="button">Copy rows</button><button data-bulk="clear" type="button" aria-label="Clear selection">&#10005;</button>`;
 }
 
 /* ---------- popover ---------- */
@@ -532,7 +529,7 @@ function finalMenu(anchor,cur,pick){
 }
 function setFinal(id,v){const r=byId(id);if(!r||r.final===v)return;if(!canEdit())return;r.final=v;persist([r]);patchRow(id,true);toast(`${splitP(r.article)[0]} · ${splitP(r.color)[0]} set to ${v?FSHORT[v]:'No status'}`)}
 document.addEventListener('pointerdown',e=>{if(!popAnchor)return;if(e.target.closest('#pop')||(popAnchor&&popAnchor.contains(e.target)))return;closePop()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pop').classList.contains('hid')){const a=popAnchor;closePop();a&&a.focus&&a.focus()}else if($('#drawer').classList.contains('on'))closeDrawer()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#pop').classList.contains('hid')){const a=popAnchor;closePop();a&&a.focus&&a.focus()}else if($('#drawer').classList.contains('on'))cancelDrawer()}});
 $('#tw').addEventListener('scroll',()=>{closePop();$('#tw').classList.toggle('sh',$('#tw').scrollLeft>2)},{passive:true});
 
 /* ---------- grid events ---------- */
@@ -580,58 +577,38 @@ $('#qt').addEventListener('change',()=>draw());
 $('#fchips').addEventListener('click',e=>{const b=e.target.closest('[data-chip]');if(!b)return;fchip=b.dataset.chip;draw()});
 $('#clr').onclick=()=>{['qi','qc','qs','qt'].forEach(i=>$('#'+i).value='');fchip='ACTIVE';draw()};
 $('#add').onclick=()=>openDrawer(null);
-$('#clone').onclick=()=>openDrawer(null,true);
 $('#reset').onclick=()=>{load(true)};
 $$('.seg button').forEach(b=>b.onclick=()=>{DENS=b.dataset.d;store.set('ld.dens',DENS);$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#gridcard').className='card '+(DENS==='compact'?'compact':'')});
 $('#cols').onclick=e=>{const a=e.currentTarget;showPop(a,`<div style="padding:4px 8px 6px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600">Show columns</div>`+COLS.map(c=>`<label class="coll"><input type="checkbox" data-k="${c.k}" ${HID.has(c.k)?'':'checked'} ${c.sticky?'disabled':''}>${esc(c.t)}</label>`).join(''),p=>{p.onchange=ev=>{const k=ev.target.dataset.k;ev.target.checked?HID.delete(k):HID.add(k);store.set('ld.hid',[...HID]);buildHead();draw()}})};
-$('#copyv').onclick=async()=>{const vc=COLS;const tsv=view.map(r=>vc.map(c=>String(c.date?(r[c.k]||''):(r[c.k]||'')).replace(/\s*\n\s*/g,' ')).join('\t')).join('\n');toast(await copyText(tsv)?`Copied ${view.length} rows. Paste into Excel or Sheets.`:'Copy was blocked by the browser.',false)};
 $('#bulk').addEventListener('click',async e=>{
  const b=e.target.closest('[data-bulk]');if(!b)return;const k=b.dataset.bulk;
  if(k==='clear'){sel.clear();$$('#grid tr.sel').forEach(t=>{t.classList.remove('sel');t.querySelector('.ck').checked=false});selSync()}
  if(k==='copy'){const rows=D.filter(r=>sel.has(r.id));const tsv=rows.map(r=>COLS.map(c=>String(r[c.k]||'').replace(/\s*\n\s*/g,' ')).join('\t')).join('\n');toast(await copyText(tsv)?`Copied ${rows.length} rows.`:'Copy was blocked by the browser.')}
+ if(k==='clone'){const ids=D.filter(r=>sel.has(r.id)).map(r=>r.id);if(ids.length){CT=ids.length;CQ=ids.slice(1);openDrawer(null,ids[0])}}
  if(k==='final')finalMenu(b,null,v=>{if(!canEdit())return;const ids=[...sel],ch=[];ids.forEach(id=>{const r=byId(id);if(r){r.final=v;ch.push(r);patchRow(id,true)}});persist(ch);toast(`${ids.length} rows set to ${v?FSHORT[v]:'No status'}`)});
- if(k==='awb')showPop(b,`<div class="popf"><label class="small muted" for="awbin">AWB for the latest sent submission</label><div class="row"><input id="awbin" placeholder="1Z999AA1…" autocomplete="off"><button class="btn sm" id="awbok" type="button">Apply</button></div></div>`,p=>{const inp=$('#awbin',p);inp.focus();const go=()=>{const v=inp.value.trim().toUpperCase();if(!v)return;if(!canEdit()){closePop();return}let n=0;const ch=[];[...sel].forEach(id=>{const r=byId(id);if(!r)return;const k=[3,2,1].find(i=>r['d'+i]);if(k){r['awb'+k]=v;n++;ch.push(r);patchRow(id,true)}});persist(ch);closePop();toast(n?`AWB ${v} added to ${n} submissions`:'None of the selected rows has a sent date yet.',!n)};$('#awbok',p).onclick=go;inp.onkeydown=ev=>{if(ev.key==='Enter')go()}});
 });
 
 /* ---------- drawer ---------- */
-let editId=null,cloning=false;
+let editId=null,cloning=false,CQ=[],CT=0;
 const F_TXT=[['article','Article','w'],['color','Color'],['cc','CC type','sel'],['season','Season'],['collection','Collection'],['sik','SIK / HIK'],['reqtime','SKIMS requested','date'],['reqlab','Request to lab','date'],['reclab','Receive from lab','date']];
 function openDrawer(id,clone){
- editId=id;cloning=!!clone&&!id;const r=id?byId(id):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
- $('#dtitle').textContent=id?'Edit '+splitP(r.article)[0]:cloning?'Clone LD':'Add LD request';
+ editId=id;cloning=!!clone&&!id;const r=id?byId(id):cloning?(byId(clone)||{}):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
+ $('#dtitle').textContent=id?'Edit '+splitP(r.article)[0]:cloning?'Clone LD'+(CT>1?' ('+(CT-CQ.length)+' of '+CT+')':''):'Add LD request';
  const inp=(k,l,t,cls)=>{let h='';if(t==='sel')h=`<select id="f_${k}" name="${k}">${['SOLID','HEATHER','PRINT'].map(o=>`<option ${r[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;else if(t==='date')h=`<input id="f_${k}" name="${k}" type="date" value="${ISO.test(r[k]||'')?r[k]:''}">`;else h=`<input id="f_${k}" name="${k}" value="${esc(r[k]||'')}">`;return `<div class="${cls||''}"><label for="f_${k}">${l}</label>${h}</div>`};
  const dv=k=>ISO.test(r[k]||'')?r[k]:'';
  const round=n=>`<fieldset><legend>${['1st','2nd','3rd'][n-1]} submission</legend><div class="fg"><div><label for="f_d${n}">Sent date</label><input id="f_d${n}" name="d${n}" type="date" value="${dv('d'+n)}"></div><div><label for="f_awb${n}">AWB</label><input id="f_awb${n}" name="awb${n}" value="${esc(r['awb'+n]||'')}"></div><div><label for="f_s${n}">Status</label><select id="f_s${n}" name="s${n}">${[...new Set(['',...SOPT[n],r['s'+n]||''])].map(o=>`<option value="${esc(o)}" ${r['s'+n]===o?'selected':''}>${esc(o)||'—'}</option>`).join('')}</select></div><div class="w"><label for="f_c${n}">Comment</label><textarea id="f_c${n}" name="c${n}">${esc(r['c'+n]||'')}</textarea></div></div></fieldset>`;
- $('#dform').innerHTML=(cloning?clonePick():'')+`<fieldset><legend>Request</legend><div class="fg">${F_TXT.map(([k,l,t])=>inp(k,l,t,t==='w'?'w':'')).join('')}<div class="w"><label for="f_final">Final approved</label><select id="f_final" name="final">${['',...FIN].map(o=>`<option value="${esc(o)}" ${r.final===o?'selected':''}>${o||'No status'}</option>`).join('')}</select></div></div></fieldset>${round(1)}${round(2)}${round(3)}<fieldset><legend>Notes</legend><div class="fg"><div class="w"><label for="f_note">Latest status</label><textarea id="f_note" name="note">${esc(r.note||'')}</textarea></div><div><label for="f_stdna">Color STND available</label><select id="f_stdna" name="stdna">${['','NO'].map(o=>`<option value="${o}" ${r.stdna===o?'selected':''}>${o||'—'}</option>`).join('')}</select></div><div><label for="f_remark">Remark</label><input id="f_remark" name="remark" value="${esc(r.remark||'')}"></div></div></fieldset>`;
- $('#add').classList.toggle('on',!id&&!cloning);$('#clone').classList.toggle('on',cloning);$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');setTimeout(()=>$(cloning?'#f_clonesrc':'#f_article').focus(),260);
- if(cloning)wireClone();
+ $('#dform').innerHTML=`<fieldset><legend>Request</legend><div class="fg">${F_TXT.map(([k,l,t])=>inp(k,l,t,t==='w'?'w':'')).join('')}<div class="w"><label for="f_final">Final approved</label><select id="f_final" name="final">${['',...FIN].map(o=>`<option value="${esc(o)}" ${r.final===o?'selected':''}>${o||'No status'}</option>`).join('')}</select></div></div></fieldset>${round(1)}${round(2)}${round(3)}<fieldset><legend>Notes</legend><div class="fg"><div class="w"><label for="f_note">Latest status</label><textarea id="f_note" name="note">${esc(r.note||'')}</textarea></div><div><label for="f_stdna">Color STND available</label><select id="f_stdna" name="stdna">${['','NO'].map(o=>`<option value="${o}" ${r.stdna===o?'selected':''}>${o||'—'}</option>`).join('')}</select></div><div><label for="f_remark">Remark</label><input id="f_remark" name="remark" value="${esc(r.remark||'')}"></div></div></fieldset>`;
+ $('#add').classList.toggle('on',!id&&!cloning);$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');setTimeout(()=>$('#f_article').focus(),260);
 }
-/* ---------- clone LD: pick an existing record, fill the form, save as a new record ---------- */
-let CLONEMAP={};
-function clonePick(){
- CLONEMAP={};const seen={};
- const opts=D.filter(r=>r.article).map(r=>{let l=[r.article,r.color||'-',r.sik].filter(Boolean).join(' | ');seen[l]=(seen[l]||0)+1;if(seen[l]>1)l+=' ('+seen[l]+')';CLONEMAP[l]=r.id;return `<option value="${esc(l)}"></option>`}).join('');
- return `<fieldset class="clonepick"><legend>Clone from</legend><div class="fg"><div class="w"><label for="f_clonesrc">Existing LD to clone</label><input id="f_clonesrc" list="clonel" placeholder="Search Article, Color or SIK/HIK" autocomplete="off"><datalist id="clonel">${opts}</datalist><p class="hint" id="clonehint">Pick a record. Its details fill the form below. Edit anything, then Save to create a new LD. The original stays unchanged.</p></div></div></fieldset>`;
-}
-function cloneFill(src){
- [...$('#dform').elements].forEach(el=>{const k=el.name;if(!k)return;let v=src[k]==null?'':String(src[k]);
-  if(el.type==='date'&&!ISO.test(v))v='';
-  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))el.add(new Option(v||'—',v));
-  el.value=v});
-}
-function wireClone(){
- const inp=$('#f_clonesrc');
- const pick=()=>{const id=CLONEMAP[inp.value];if(!id)return;const src=byId(id);if(!src)return;cloneFill(src);$('#clonehint').textContent='Filled from '+splitP(src.article)[0]+' · '+(src.color||'no color')+'. Edit anything below, then Save to add it as a new LD.'};
- inp.addEventListener('input',pick);inp.addEventListener('change',pick);
-}
-function closeDrawer(){$('#add').classList.remove('on');$('#clone').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
-$('#scrim').onclick=closeDrawer;$('#dx').onclick=closeDrawer;$('#dcancel').onclick=closeDrawer;
+function closeDrawer(){$('#add').classList.remove('on');$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
+function cancelDrawer(){CQ=[];closeDrawer()}
+$('#scrim').onclick=cancelDrawer;$('#dx').onclick=cancelDrawer;$('#dcancel').onclick=cancelDrawer;
 $('#dsave').onclick=()=>{
  if(!canEdit())return;
  const f=new FormData($('#dform')),o={};for(const [k,v] of f.entries())o[k]=String(v).trim();
  if(!o.article){toast('Article is required.',true);$('#f_article').focus();return}
  if(editId){const r=byId(editId);Object.assign(r,o);persist([r]);closeDrawer();draw();const t=rowEl(editId);if(t){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1400)}toast('Saved '+splitP(o.article)[0])}
- else{const r=Object.assign({id:newId(),ord:D.reduce((m,x)=>Math.min(m,x.ord??0),0)-1,s1:'',s2:'',s3:'',stdna:'',remark:'',r1:'',r2:'',r3:''},o);D.unshift(r);persist([r]);fchip='ACTIVE';closeDrawer();draw();$('#tw').scrollTop=0;const t=rowEl(r.id);t&&(t.classList.add('flash'),setTimeout(()=>t.classList.remove('flash'),1400));toast((cloning?'Cloned ':'Added ')+splitP(o.article)[0])}
+ else{const r=Object.assign({id:newId(),ord:D.reduce((m,x)=>Math.min(m,x.ord??0),0)-1,s1:'',s2:'',s3:'',stdna:'',remark:'',r1:'',r2:'',r3:''},o);D.unshift(r);persist([r]);fchip='ACTIVE';closeDrawer();draw();$('#tw').scrollTop=0;const t=rowEl(r.id);t&&(t.classList.add('flash'),setTimeout(()=>t.classList.remove('flash'),1400));toast((cloning?'Cloned ':'Added ')+splitP(o.article)[0]);if(cloning){if(CQ.length){const nx=CQ.shift();setTimeout(()=>openDrawer(null,nx),300)}else{sel.clear();$$('#grid tr.sel').forEach(t=>{t.classList.remove('sel');const c=t.querySelector('.ck');c&&(c.checked=false)});selSync()}}}
  renderPendingIf();
 };
 
@@ -674,7 +651,7 @@ const renderPendingIf=()=>{if($('#p-pend').dataset.built&&cur()==='pending')rend
 let ETAM={};
 function renderMail(){
  const sec=$('#p-mail');
- if(!sec.dataset.built){sec.dataset.built=1;sec.innerHTML=`<div class="sec-head"><h2>Send mail</h2><p>Type an AWB to list every submission shipped under it, then copy the table and paste it into Outlook. Add AWBs to rows with the Assign AWB action in LD Data Source.</p></div><div class="mailbar"><div class="field sfield"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mawb" list="awbl" placeholder="Search AWB, e.g. 1Z…" aria-label="Search AWB" autocomplete="off" spellcheck="false"><datalist id="awbl"></datalist></div><span id="mnote" class="muted small"></span></div><div id="msecs"></div>`;$('#mawb').oninput=renderMailBody}
+ if(!sec.dataset.built){sec.dataset.built=1;sec.innerHTML=`<div class="sec-head"><h2>Send mail</h2><p>Type an AWB to list every submission shipped under it, then copy the table and paste it into Outlook. Add AWBs to submissions in LD Data Source.</p></div><div class="mailbar"><div class="field sfield"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="mawb" list="awbl" placeholder="Search AWB, e.g. 1Z…" aria-label="Search AWB" autocomplete="off" spellcheck="false"><datalist id="awbl"></datalist></div><span id="mnote" class="muted small"></span></div><div id="msecs"></div>`;$('#mawb').oninput=renderMailBody}
  const set=new Set();D.forEach(r=>[1,2,3].forEach(n=>r['awb'+n]&&set.add(r['awb'+n])));$('#awbl').innerHTML=[...set].map(a=>`<option value="${esc(a)}">`).join('');
  renderMailBody();
 }
@@ -683,7 +660,7 @@ function renderMailBody(){
  const awb=$('#mawb').value,rows=mailRows(awb),box=$('#msecs');
  const secs=[['lab','LAB DIP SUBMISSION',rows.filter(x=>x.r.cc!=='PRINT')],['strike','STRIKE OFF SUBMISSION',rows.filter(x=>x.r.cc==='PRINT')]];
  $('#mnote').textContent=awb?`${rows.length} submission${rows.length===1?'':'s'} under this AWB`:'';
- if(!set_any()&&!awb){box.innerHTML=`<div class="card"><div class="empty"><b>No AWB on file in this data</b>Select rows in LD Data Source and use Assign AWB.</div></div>`;return}
+ if(!set_any()&&!awb){box.innerHTML=`<div class="card"><div class="empty"><b>No AWB on file in this data</b>Add an AWB to a submission in LD Data Source.</div></div>`;return}
  box.innerHTML=secs.map(([id,title,rs])=>`<div class="card msec"><div class="mh"><h3>${title}</h3><span class="nbadge">${rs.length}</span><span class="sp"></span><span class="muted small" id="mm_${id}"></span><button class="btn sm" data-copy="${id}" type="button" ${rs.length?'':'disabled'}>Copy for Outlook</button></div><div class="ptw" style="max-height:none;min-height:0"><table class="pt"><thead><tr><th>Season</th><th>Collection</th><th>Item</th><th>Color</th><th>Submission</th><th>AWB</th><th>ETA</th><th>Sent</th></tr></thead><tbody>${rs.length?rs.map(({r,n,k})=>`<tr><td>${esc(r.season)}</td><td>${esc(r.collection)}</td><td class="code">${esc(splitP(r.article)[0])}</td><td>${esc(r.color)}</td><td>${['1st','2nd','3rd'][n-1]}</td><td class="code">${esc(r['awb'+n])}</td><td><span contenteditable="true" data-eta="${esc(k)}" title="Type ETA">${esc(ETAM[k]||'')}</span></td><td class="d">${fdate(r['d'+n])}</td></tr>`).join(''):`<tr><td colspan="8" class="muted" style="text-align:center;padding:18px">${awb?'None under this AWB.':'Enter an AWB above.'}</td></tr>`}</tbody></table></div></div>`).join('');
  box.oninput=e=>{const c=e.target.closest('[data-eta]');if(c)ETAM[c.dataset.eta]=c.textContent.trim()};
  box.onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const rs=secs.find(s=>s[0]===b.dataset.copy)[2];const H=['SEASON','COLLECTION','ITEM','COLOR','SUBMISSION','AWB','ETA','SENT DATE'];const row=({r,n,k})=>[r.season,r.collection,splitP(r.article)[0],r.color,['1st','2nd','3rd'][n-1],r['awb'+n],ETAM[k]||'',fdate(r['d'+n])];const text=[H,...rs.map(row)].map(x=>x.join('\t')).join('\n');const html=`<table style="border-collapse:collapse"><tr>${H.map(h=>`<th style="border:1px solid #999;padding:4px 8px;background:#eee;font:600 11px Arial">${h}</th>`).join('')}</tr>${rs.map(x=>`<tr>${row(x).map(v=>`<td style="border:1px solid #999;padding:4px 8px;font:12px Arial">${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;toast(await copyText(text,html)?'Copied. Paste into Outlook.':'Copy was blocked by the browser.')};
@@ -822,7 +799,7 @@ async function xApply(mode){
 /* ---------- accounts, roles and live data ---------- */
 function applyRole(){
  const chip=$('#rolechip'),note=$('#srcnote'),btn=$('#authbtn'),em=USER&&USER.email?USER.email:'';
- chip.className='tag '+(ROLE==='editor'?'ed':'vw');$('#ximp').hidden=ROLE!=='editor';
+ chip.className='tag '+(ROLE==='editor'?'ed':'vw');
  chip.textContent=ROLE==='editor'?'Editor':ROLE==='viewer'?'Read only':'Public visitor';
  note.textContent=ROLE==='editor'?em+' · can edit':ROLE==='viewer'?em+' · view only':'View only';
  btn.textContent=USER?'Sign out':'Sign in with Google';
