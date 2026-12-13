@@ -238,6 +238,13 @@ body.lock #p-pend:not(.hid){flex:1;min-height:0;overflow:auto;overscroll-behavio
 .ps-title{flex:1;min-width:0;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;background:none;border:0;text-align:left;padding:4px 2px}
 .ps-t{font-family:var(--f-head);font-weight:600;font-size:14px;letter-spacing:.01em}
 .ps-sub{color:var(--muted);font-size:12px}
+.ps-t.ps-badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.01em;border-radius:6px;padding:4px 12px 4px 10px;background:var(--sunken);color:var(--ink)}
+.ps-t.ps-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.ps-t.t-buyer{background:var(--info-soft);color:var(--info)}
+.ps-t.t-lab{background:var(--new-soft);color:var(--new)}
+.ps-t.t-greige{background:var(--accent-soft);color:var(--accent-ink)}
+.poin{width:100%;min-width:130px;height:30px;padding:4px 9px;font-size:13px}
+.poin.pod{min-width:116px;max-width:150px}
 .ps-chev svg{transition:transform .2s}
 .ps:not(.open) .ps-chev svg{transform:rotate(-90deg)}
 .ib{position:relative}
@@ -350,13 +357,14 @@ input:hover:not(:focus),select:hover:not(:focus){border-color:var(--tan)}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-const TODAY=new Date().toLocaleDateString('en-CA');
+let TODAY=new Date().toLocaleDateString('en-CA');const refreshToday=()=>{const t=new Date().toLocaleDateString('en-CA');if(t===TODAY)return false;TODAY=t;return true};
 const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase();
 const match=(v,q)=>{const t=norm(q).split(/\s+/).filter(Boolean),n=norm(v);return t.every(x=>n.includes(x))};
 const ISO=/^\d{4}-\d\d-\d\d$/;
 const dn=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+const mdy=v=>ISO.test(v||'')?v.slice(5,7)+'/'+v.slice(8,10)+'/'+v.slice(0,4):'';
 const fdate=v=>{if(!v)return '';if(!ISO.test(v))return esc(v);const d=new Date(v+'T00:00:00Z');const s=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});return d.getUTCFullYear()===2026?s:s+' '+String(d.getUTCFullYear()).slice(2)};
 const ic={chev:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',edit:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',caret:'<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'};
 function hl(text,q){text=String(text??'');const t=String(q||'').trim().split(/\s+/).filter(Boolean);if(!t.length)return esc(text);const re=new RegExp('('+t.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return text.split(re).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join('')}
@@ -411,7 +419,8 @@ const COLS=[
  {k:'note',t:'Latest status',w:340},
  ...RND(1),...RND(2),...RND(3),
  {k:'stdna',t:'Color standard available',w:190},
- {k:'remark',t:'Remark',w:140}
+ {k:'remark',t:'Remark',w:140},
+ {k:'created',t:'Date created',w:120,date:1}
 ];
 const TT=new Set(['note','c1','c2','c3','reqlab','reclab','remark']);
 const SCLS={'WAITING GREIGE':'warn','LAB IN PROGRESS':'info','SUBMITTED':'ok','REJECT':'crit','RECEIVE REJECT':'crit','APPROVED':'ok','SKIP':''};
@@ -442,7 +451,8 @@ const CELL={
  reqlab:r=>r.reqlab?fdate(r.reqlab):DASH,
  reclab:r=>r.reclab?fdate(r.reclab):DASH,
  stdna:r=>r.stdna?`<span class="sp crit">${esc(r.stdna)}</span>`:DASH,
- remark:r=>esc(r.remark)
+ remark:r=>esc(r.remark),
+ created:r=>ISO.test(r.created||'')?`<span class="d">${mdy(r.created)}</span>`:DASH
 };
 [1,2,3].forEach(n=>{
  CELL['s'+n]=r=>r['s'+n]?`<span class="sp ${SCLS[r['s'+n]]||''}">${esc(r['s'+n])}</span>`:DASH;
@@ -476,13 +486,15 @@ function cmp(a,b,k){
  return x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'});
 }
 function baseFilter(q){return D.filter(r=>match(r.article,q.i)&&match(r.color,q.c)&&match(r.sik,q.s)&&(!q.t||r.cc===q.t))}
-function chipMatch(r){return fchip==='ALL'?true:fchip==='ACTIVE'?r.final!=='DROPPED':r.final===fchip}
+const isNew=r=>ISO.test(r.created||'')&&dn(TODAY)-dn(r.created)<=5;
+function chipMatch(r){return fchip==='ALL'?true:fchip==='NEW ADDED'?isNew(r):fchip==='ACTIVE'?r.final!=='DROPPED':r.final===fchip}
 function renderChips(base){
- const n=f=>base.filter(r=>f==='ALL'?true:f==='ACTIVE'?r.final!=='DROPPED':r.final===f).length;
- const L=[['ACTIVE','Active'],['NEW REQUEST','New request'],['APPROVED','Approved'],['MARGINAL APPROVED','Marginal'],['REJECT','Reject'],['DROPPED','Dropped'],['ALL','All']];
+ const n=f=>base.filter(r=>f==='ALL'?true:f==='NEW ADDED'?isNew(r):f==='ACTIVE'?r.final!=='DROPPED':r.final===f).length;
+ const L=[['ACTIVE','Active'],['NEW REQUEST','New request'],['APPROVED','Approved'],['MARGINAL APPROVED','Marginal'],['REJECT','Reject'],['DROPPED','Dropped'],['ALL','All'],['NEW ADDED','New Added']];
  $('#fchips').innerHTML=L.map(([k,l])=>`<button class="fc" data-chip="${k}" aria-pressed="${fchip===k}" type="button">${l}<em>${n(k)}</em></button>`).join('');
 }
 function draw(keepScroll){
+ refreshToday();
  const q=Q(),base=baseFilter(q);
  view=base.filter(chipMatch);
  if(sortS.k){const k=sortS.k,d=sortS.dir;view=view.map((r,i)=>[r,i]).sort((a,b)=>d*cmp(a[0],b[0],k)||a[1]-b[1]).map(x=>x[0])}
@@ -591,9 +603,9 @@ $('#bulk').addEventListener('click',async e=>{
 
 /* ---------- drawer ---------- */
 let editId=null,cloning=false,CQ=[],CT=0;
-const F_TXT=[['article','Article','w'],['color','Color'],['cc','CC type','sel'],['season','Season'],['collection','Collection'],['sik','SIK / HIK'],['reqtime','SKIMS requested','date'],['reqlab','Request to lab','date'],['reclab','Receive from lab','date']];
+const F_TXT=[['article','Article','w'],['color','Color'],['cc','CC type','sel'],['season','Season'],['collection','Collection'],['sik','SIK / HIK'],['reqtime','SKIMS requested','date'],['reqlab','Request to lab','date'],['reclab','Receive from lab','date'],['po','PO'],['pocreated','PO created','date']];
 function openDrawer(id,clone){
- editId=id;cloning=!!clone&&!id;const r=id?byId(id):cloning?(byId(clone)||{}):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
+ editId=id;cloning=!!clone&&!id;const r=id?byId(id):cloning?Object.assign({},byId(clone)||{},{po:'',pocreated:''}):{final:'NEW REQUEST',cc:'SOLID',reqtime:TODAY};
  $('#dtitle').textContent=id?'Edit '+splitP(r.article)[0]:cloning?'Clone LD'+(CT>1?' ('+(CT-CQ.length)+' of '+CT+')':''):'Add LD request';
  const inp=(k,l,t,cls)=>{let h='';if(t==='sel')h=`<select id="f_${k}" name="${k}">${['SOLID','HEATHER','PRINT'].map(o=>`<option ${r[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;else if(t==='date')h=`<input id="f_${k}" name="${k}" type="date" value="${ISO.test(r[k]||'')?r[k]:''}">`;else h=`<input id="f_${k}" name="${k}" value="${esc(r[k]||'')}">`;return `<div class="${cls||''}"><label for="f_${k}">${l}</label>${h}</div>`};
  const dv=k=>ISO.test(r[k]||'')?r[k]:'';
@@ -609,7 +621,7 @@ $('#dsave').onclick=()=>{
  const f=new FormData($('#dform')),o={};for(const [k,v] of f.entries())o[k]=String(v).trim();
  if(!o.article){toast('Article is required.',true);$('#f_article').focus();return}
  if(editId){const r=byId(editId);Object.assign(r,o);persist([r]);closeDrawer();draw();const t=rowEl(editId);if(t){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1400)}toast('Saved '+splitP(o.article)[0])}
- else{const r=Object.assign({id:newId(),ord:D.reduce((m,x)=>Math.min(m,x.ord??0),0)-1,s1:'',s2:'',s3:'',stdna:'',remark:'',r1:'',r2:'',r3:''},o);D.unshift(r);persist([r]);fchip='ACTIVE';closeDrawer();draw();$('#tw').scrollTop=0;const t=rowEl(r.id);t&&(t.classList.add('flash'),setTimeout(()=>t.classList.remove('flash'),1400));toast((cloning?'Cloned ':'Added ')+splitP(o.article)[0]);if(cloning){if(CQ.length){const nx=CQ.shift();setTimeout(()=>openDrawer(null,nx),300)}else{sel.clear();$$('#grid tr.sel').forEach(t=>{t.classList.remove('sel');const c=t.querySelector('.ck');c&&(c.checked=false)});selSync()}}}
+ else{const r=Object.assign({id:newId(),ord:D.reduce((m,x)=>Math.min(m,x.ord??0),0)-1,created:TODAY,s1:'',s2:'',s3:'',stdna:'',remark:'',r1:'',r2:'',r3:''},o);D.unshift(r);persist([r]);fchip='ACTIVE';closeDrawer();draw();$('#tw').scrollTop=0;const t=rowEl(r.id);t&&(t.classList.add('flash'),setTimeout(()=>t.classList.remove('flash'),1400));toast((cloning?'Cloned ':'Added ')+splitP(o.article)[0]);if(cloning){if(CQ.length){const nx=CQ.shift();setTimeout(()=>openDrawer(null,nx),300)}else{sel.clear();$$('#grid tr.sel').forEach(t=>{t.classList.remove('sel');const c=t.querySelector('.ck');c&&(c.checked=false)});selSync()}}}
  renderPendingIf();
 };
 
@@ -628,26 +640,28 @@ function psBlock(o){
  const s=PS[o.id]||(PS[o.id]={open:true,search:false});
  const chev='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
  const mag='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
- return `<div class="ps ${s.open?'open settled':''}" data-ps="${o.id}"><div class="ps-head"><button class="ps-title" type="button" data-psact="toggle" aria-expanded="${s.open}" aria-controls="psb_${o.id}"><span class="ps-t">${esc(o.title)}</span><span class="ps-sub">${esc(o.sub)}</span><span class="nbadge" id="${o.badge}" title="${o.btitle||'Waiting for comment'}">0</span></button>${o.nosearch?'':`<button class="ib ps-srch ${s.search?'on':''}" type="button" data-psact="search" aria-pressed="${s.search}" aria-label="Show or hide search" title="Search">${mag}</button>`}<button class="ib ps-chev" type="button" data-psact="toggle" aria-expanded="${s.open}" aria-controls="psb_${o.id}" aria-label="Collapse or expand" title="Collapse or expand">${chev}</button></div><div class="ps-body" id="psb_${o.id}"><div>${o.nosearch?'':`<div class="ps-search ${s.search?'on':''}"><div><div class="tool">${o.search}</div></div></div>`}<div class="card ps-card">${o.body}</div></div></div></div>`}
+ return `<div class="ps ${s.open?'open settled':''}" data-ps="${o.id}"><div class="ps-head"><button class="ps-title" type="button" data-psact="toggle" aria-expanded="${s.open}" aria-controls="psb_${o.id}"><span class="ps-t ps-badge ${o.tone||''}">${esc(o.title)}</span><span class="ps-sub">${esc(o.sub)}</span><span class="nbadge" id="${o.badge}" title="${o.btitle||'Waiting for comment'}">0</span></button>${o.nosearch?'':`<button class="ib ps-srch ${s.search?'on':''}" type="button" data-psact="search" aria-pressed="${s.search}" aria-label="Show or hide search" title="Search">${mag}</button>`}<button class="ib ps-chev" type="button" data-psact="toggle" aria-expanded="${s.open}" aria-controls="psb_${o.id}" aria-label="Collapse or expand" title="Collapse or expand">${chev}</button></div><div class="ps-body" id="psb_${o.id}"><div>${o.nosearch?'':`<div class="ps-search ${s.search?'on':''}"><div><div class="tool">${o.search}</div></div></div>`}<div class="card ps-card">${o.body}</div></div></div></div>`}
 function renderPending(flipKey){
+ refreshToday();
  const sec=$('#p-pend');
- if(!sec.dataset.built){sec.dataset.built=1;sec.innerHTML=psBlock({id:'buyer',title:'Buyer On Hand / Reviewing',sub:'Latest submission per item + color · last 30 days',badge:'pcnt',search:`<div class="sgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="field sfield"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pq" autocomplete="off" placeholder="Search Item or Color" aria-label="Search Item or Color"></div><div class="field sfield"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pd" autocomplete="off" placeholder="Search Days pending, e.g. >=7" aria-label="Search Days pending"></div><div class="field" style="align-self:center"><span class="count" id="pcount"></span></div></div>`,body:`<div class="ptw"><table class="pt"><thead><tr><th style="width:56px"></th><th>Sent</th><th>Days pending</th><th>Submission</th><th>Item</th><th>Color</th><th>CC type</th><th>AWB</th></tr></thead><tbody id="ptb"></tbody></table></div>`})+psBlock({id:'lab',title:'Lab In Progress',sub:'Submissions at the lab · status Lab in progress or Waiting greige',badge:'lcnt',btitle:'In the lab',nosearch:true,body:`<div class="ptw"><table class="pt"><thead><tr><th>Request to lab</th><th>Days pending</th><th>SIK / HIK</th><th>Submission</th><th>Item</th><th>Color</th><th>CC type</th><th>AWB</th><th>Remark</th></tr></thead><tbody id="ltb"></tbody></table></div>`});
+ if(!sec.dataset.built){sec.dataset.built=1;sec.innerHTML=psBlock({id:'buyer',tone:'t-buyer',title:'Buyer On Hand / Reviewing',sub:'Latest submission per item + color · last 30 days',badge:'pcnt',search:`<div class="sgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="field sfield"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pq" autocomplete="off" placeholder="Search Item or Color" aria-label="Search Item or Color"></div><div class="field sfield"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pd" autocomplete="off" placeholder="Search Days pending, e.g. >=7" aria-label="Search Days pending"></div><div class="field" style="align-self:center"><span class="count" id="pcount"></span></div></div>`,body:`<div class="ptw"><table class="pt"><thead><tr><th style="width:56px"></th><th>Sent</th><th>Days pending</th><th>Submission</th><th>Item</th><th>Color</th><th>CC type</th><th>AWB</th></tr></thead><tbody id="ptb"></tbody></table></div>`})+psBlock({id:'lab',tone:'t-lab',title:'Lab In Progress',sub:'Submissions at the lab · status Lab in progress',badge:'lcnt',btitle:'In the lab',nosearch:true,body:`<div class="ptw"><table class="pt"><thead><tr><th>Request to lab</th><th>Days pending</th><th>SIK / HIK</th><th>Submission</th><th>Item</th><th>Color</th><th>CC type</th><th>Remark</th></tr></thead><tbody id="ltb"></tbody></table></div>`})+psBlock({id:'greige',tone:'t-greige',title:'Waiting Greige',sub:'Waiting for greige before the lab can start',badge:'gcnt',btitle:'Waiting for greige',nosearch:true,body:`<div class="ptw"><table class="pt"><thead><tr><th>SKIMS requested</th><th>Days pending</th><th>Item / Article</th><th>Color</th><th>CC type</th><th>PO</th><th>PO created</th></tr></thead><tbody id="gtb"></tbody></table></div>`});
   $('#pq').oninput=e=>{pQ=e.target.value;renderPending()};$('#pd').oninput=e=>{pDays=e.target.value;renderPending()};
   sec.onclick=e=>{const b=e.target.closest('[data-psact]');if(!b)return;const ps=b.closest('.ps'),s=PS[ps.dataset.ps],a=b.dataset.psact;
    const setOpen=v=>{s.open=v;ps.classList.toggle('open',v);ps.classList.remove('settled');$$('[aria-expanded]',ps).forEach(x=>x.setAttribute('aria-expanded',v));if(v)setTimeout(()=>{if(s.open)ps.classList.add('settled')},260)};
    if(a==='toggle')setOpen(!s.open);
    if(a==='search'){if(!s.open)setOpen(true);s.search=!s.search;$('.ps-search',ps).classList.toggle('on',s.search);b.classList.toggle('on',s.search);b.setAttribute('aria-pressed',s.search);if(s.search)setTimeout(()=>$('#pq')&&$('#pq').focus(),240)}};
-  $('#ptb').addEventListener('change',e=>{const c=e.target.closest('.pck');if(!c)return;c.checked?PDONE.add(c.dataset.k):PDONE.delete(c.dataset.k);renderPending(c.dataset.k)})}
+  $('#ptb').addEventListener('change',e=>{const c=e.target.closest('.pck');if(!c)return;c.checked?PDONE.add(c.dataset.k):PDONE.delete(c.dataset.k);renderPending(c.dataset.k)});wireGreige()}
  const all=pendingRows().map(c=>(c.done=PDONE.has(c.k),c)).filter(c=>(!pQ||match(c.r.article+' '+c.r.color,pQ))&&dayOK(c.days,pDays));
  const rs=[...all.filter(c=>!c.done),...all.filter(c=>c.done)];
  const tb=$('#ptb'),before={};
  if(flipKey)$$('tr[data-k]',tb).forEach(t=>before[t.dataset.k]=t.getBoundingClientRect().top);
  tb.innerHTML=rs.length?rs.map(c=>`<tr data-k="${esc(c.k)}" class="${c.done?'done':''}"><td><input type="checkbox" class="ck pck" data-k="${esc(c.k)}" ${c.done?'checked':''} aria-label="Buyer replied"></td><td class="t d">${fdate(c.sent)}</td><td>${c.done?'<span class="pill ok">Comment RCVD</span>':`<span class="pill ${dayCls(c.days)}">${c.days} day${c.days===1?'':'s'}</span>`}</td><td class="t">${['1st','2nd','3rd'][c.n-1]}</td><td><span class="code">${esc(splitP(c.r.article)[0])}</span></td><td class="t">${esc(c.r.color)}</td><td>${c.r.cc?`<span class="cc ${esc(c.r.cc)}">${esc(c.r.cc)}</span>`:''}</td><td class="code">${esc(c.r['awb'+c.n]||'')}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty"><b>Nothing is waiting</b>No submissions in the last 30 days match.</div></td></tr>`;
- const open_=all.filter(c=>!c.done).length;$('#pcount').textContent=`${open_} waiting · ${all.length-open_} comment RCVD`;$('#pcnt').textContent=pendingRows().filter(c=>!PDONE.has(c.k)).length;$('.ps-srch').classList.toggle('flt',!!(pQ||pDays));$('#nb-pend').textContent=pendingRows().filter(c=>!PDONE.has(c.k)).length;
+ const open_=all.filter(c=>!c.done).length;$('#pcount').textContent=`${open_} waiting · ${all.length-open_} comment RCVD`;$('#pcnt').textContent=pendingRows().filter(c=>!PDONE.has(c.k)).length;$('.ps-srch').classList.toggle('flt',!!(pQ||pDays));
  if(flipKey){const moved=[];$$('tr[data-k]',tb).forEach(t=>{const d=before[t.dataset.k]-t.getBoundingClientRect().top;if(d){t.style.transition='none';t.style.transform=`translateY(${d}px)`;moved.push(t)}});if(moved.length){void tb.offsetHeight;moved.forEach(t=>{t.style.transition='transform .32s cubic-bezier(.2,.7,.2,1)';t.style.transform=''})}}
  renderLab();
+ renderGreige();
 }
-const LABST=['LAB IN PROGRESS','WAITING GREIGE'];
+const LABST=['LAB IN PROGRESS'];
 const labCls=n=>n<=10?'ok':n<=15?'ora':'crit';
 function labRows(){
  const out=[];
@@ -657,8 +671,48 @@ function labRows(){
 }
 function renderLab(){
  const tb=$('#ltb');if(!tb)return;const rs=labRows(),NA='<span class="dash">—</span>';
- tb.innerHTML=rs.length?rs.map(c=>`<tr><td class="t d">${c.rl?fdate(c.rl):NA}</td><td>${c.days==null?NA:`<span class="pill ${labCls(c.days)}">${c.days} day${c.days===1?'':'s'}</span>`}</td><td class="code">${esc(c.r.sik||'')}</td><td class="t">${['1st','2nd','3rd'][c.n-1]}</td><td><span class="code">${esc(splitP(c.r.article)[0])}</span></td><td class="t">${esc(c.r.color||'')}</td><td>${c.r.cc?`<span class="cc ${esc(c.r.cc)}">${esc(c.r.cc)}</span>`:''}</td><td class="code">${esc(c.r['awb'+c.n]||'')}</td><td class="t rm">${esc(c.r.remark||'')}</td></tr>`).join(''):`<tr><td colspan="9"><div class="empty"><b>Nothing in the lab</b>No submission is set to Lab in progress or Waiting greige.</div></td></tr>`;
+ tb.innerHTML=rs.length?rs.map(c=>`<tr><td class="t d">${c.rl?fdate(c.rl):NA}</td><td>${c.days==null?NA:`<span class="pill ${labCls(c.days)}">${c.days} day${c.days===1?'':'s'}</span>`}</td><td class="code">${esc(c.r.sik||'')}</td><td class="t">${['1st','2nd','3rd'][c.n-1]}</td><td><span class="code">${esc(splitP(c.r.article)[0])}</span></td><td class="t">${esc(c.r.color||'')}</td><td>${c.r.cc?`<span class="cc ${esc(c.r.cc)}">${esc(c.r.cc)}</span>`:''}</td><td class="t rm">${esc(c.r.remark||'')}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty"><b>Nothing in the lab</b>No submission is set to Lab in progress.</div></td></tr>`;
  $('#lcnt').textContent=rs.length;
+}
+const GREIGE='WAITING GREIGE';
+const greigeCls=n=>n<=15?'ok':n<=20?'ora':'crit';
+const mayEdit=()=>ROLE==='editor';
+function poCommit(r){persist([r])}
+function greigeRows(){
+ const out=[];
+ D.forEach(r=>{if(![1,2,3].some(i=>String(r['s'+i]||'').trim().toUpperCase()===GREIGE))return;
+  const rq=ISO.test(r.reqtime||'')?r.reqtime:'';out.push({r,rq,days:rq?dn(TODAY)-dn(rq):null})});
+ return out.sort((a,b)=>(b.days==null?-1:b.days)-(a.days==null?-1:a.days)||String(a.r.article).localeCompare(String(b.r.article)));
+}
+function parseMDY(v){
+ v=String(v||'').trim();let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/),y,mo,d;
+ if(m){mo=+m[1];d=+m[2];y=+m[3]}else if((m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/))){y=+m[1];mo=+m[2];d=+m[3]}else return '';
+ const t=new Date(Date.UTC(y,mo-1,d));if(t.getUTCFullYear()!==y||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return '';
+ return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function renderGreige(){
+ const tb=$('#gtb');if(!tb)return;
+ const a=document.activeElement;if(a&&a.dataset&&a.dataset.dirty&&tb.contains(a))return;
+ const rs=greigeRows(),NA='<span class="dash">—</span>',ed=mayEdit();
+ tb.innerHTML=rs.length?rs.map(c=>{const r=c.r,nm=esc(splitP(r.article)[0]);return `<tr data-id="${esc(r.id)}"><td class="t d">${c.rq?mdy(c.rq):NA}</td><td>${c.days==null?NA:`<span class="pill ${greigeCls(c.days)}">${c.days} day${c.days===1?'':'s'}</span>`}</td><td><span class="code">${nm}</span></td><td class="t">${esc(r.color||'')}</td><td>${r.cc?`<span class="cc ${esc(r.cc)}">${esc(r.cc)}</span>`:''}</td><td>${ed?`<input class="poin" data-id="${esc(r.id)}" data-f="po" value="${esc(r.po||'')}" placeholder="Enter PO" aria-label="PO for ${nm}" autocomplete="off">`:(r.po?`<span class="code">${esc(r.po)}</span>`:NA)}</td><td class="t d">${ed?`<input class="poin pod" data-id="${esc(r.id)}" data-f="pocreated" value="${mdy(r.pocreated)}" placeholder="mm/dd/yyyy" aria-label="PO created for ${nm}" autocomplete="off" inputmode="numeric">`:(mdy(r.pocreated)||NA)}</td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty"><b>Nothing waiting for greige</b>No submission is set to Waiting greige.</div></td></tr>`;
+ $('#gcnt').textContent=rs.length;
+}
+function wireGreige(){
+ const tb=$('#gtb');
+ tb.addEventListener('input',e=>{const i=e.target.closest('.poin');if(i)i.dataset.dirty=1});
+ tb.addEventListener('keydown',e=>{const i=e.target.closest('.poin');if(!i)return;
+  if(e.key==='Enter'){e.preventDefault();i.blur()}
+  else if(e.key==='Escape'){i.value=i.defaultValue;delete i.dataset.dirty;i.blur()}});
+ tb.addEventListener('change',e=>{
+  const i=e.target.closest('.poin');if(!i)return;delete i.dataset.dirty;
+  const r=byId(i.dataset.id);if(!r)return;
+  if(!mayEdit()){renderGreige();return}
+  const f=i.dataset.f,v=i.value.trim();
+  if(f==='po'){if(v===(r.po||'')){renderGreige();return}r.po=v;if(v&&!r.pocreated)r.pocreated=TODAY;if(!v)r.pocreated=''}
+  else{const iso=v?parseMDY(v):'';if(v&&!iso){toast('Use the date format mm/dd/yyyy, for example 12/31/2026.',true);renderGreige();return}
+   if(iso===(r.pocreated||'')){renderGreige();return}r.pocreated=iso}
+  poCommit(r);renderGreige();toast('Saved PO for '+splitP(r.article)[0]);
+ });
 }
 const renderPendingIf=()=>{if($('#p-pend').dataset.built&&cur()==='pending')renderPending();updNav()};
 
@@ -692,10 +746,11 @@ $('#tw').addEventListener('scroll',updTop,{passive:true});$('#p-pend').addEventL
 $('#strip').addEventListener('click',()=>$('#topbar').classList.toggle('peek'));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#topbar'))$('#topbar').classList.remove('peek')});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&cur()==='data'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();$('#qi').focus();$('#qi').select()}});
+addEventListener('focus',()=>{if(refreshToday()){draw();renderPendingIf()}});
 function updNav(){
- const v=cur(),np=D.length?pendingRows().filter(c=>!PDONE.has(c.k)).length:0;
+ const v=cur();
  $('#striptab').textContent=VIEWS[v][0];
- $('#nav').innerHTML=Object.entries(VIEWS).filter(([k])=>ALLOWED().includes(k)).map(([k,[n]])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}${k==='pending'?`<span class="nbadge" id="nb-pend">${np}</span>`:''}</a>`).join('');
+ $('#nav').innerHTML=Object.entries(VIEWS).filter(([k])=>ALLOWED().includes(k)).map(([k,[n]])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${n}</a>`).join('');
 }
 function route(){
  const v=cur();updNav();
@@ -721,8 +776,8 @@ async function load(again){
 /* ---------- Excel export / import ---------- */
 const XH=[['article','ARTICLE'],['color','COLOR'],['cc','CC TYPE'],['season','SEASON'],['collection','COLLECTION'],['sik','SIK/HIK'],['reqtime','SKIMS REQUESTED'],['reqlab','REQUEST TO LAB'],['reclab','RECEIVE FROM LAB'],['final','FINAL APPROVED'],['note','LATEST STATUS'],
  ...[1,2,3].flatMap(n=>{const o=['1ST','2ND','3RD'][n-1];return [['d'+n,o+' SENT DATE'],['awb'+n,o+' AWB'],['s'+n,o+' STATUS'],['c'+n,o+' COMMENT']]}),
- ['stdna','COLOR STANDARD AVAILABLE'],['remark','REMARK']];
-const XDATE=new Set(['reqtime','reqlab','reclab','d1','d2','d3']);
+ ['stdna','COLOR STANDARD AVAILABLE'],['remark','REMARK'],['po','PO'],['pocreated','PO CREATED'],['created','DATE CREATED']];
+const XDATE=new Set(['reqtime','reqlab','reclab','d1','d2','d3','pocreated','created']);
 const XSTATUS=new Set([...SOPT[1],...SOPT[2],...SOPT[3]]);
 function buildXlsx(rows){
  const aoa=[XH.map(h=>h[1]),...rows.map(r=>XH.map(([k])=>{const v=r[k]||'';if(XDATE.has(k)&&ISO.test(v)){const [y,m,d]=v.split('-').map(Number);return (Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5}return v}))];
