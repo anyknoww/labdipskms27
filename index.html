@@ -334,6 +334,43 @@ th[data-k="sms"] .si{display:none}
 .smn{margin:10px 2px 0;font-size:12px;color:var(--muted)}
 .smft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 20px 16px;border-top:1px solid var(--line)}
 @media (max-width:560px){.smg{grid-template-columns:minmax(0,1fr)}}
+/* CF tab */
+.cfcard{padding:0;overflow:hidden}
+.cftool{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.cftool input[type=search]{height:32px;min-width:min(320px,100%);flex:1 1 220px;max-width:380px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface);color:var(--ink);font:500 13px var(--f-body)}
+.cftool input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cftool .sp{flex:1 1 0}
+.cftool .btn:disabled{opacity:.45;cursor:not-allowed}
+.cfwrap{overflow-x:auto}
+.cft{width:100%;border-collapse:collapse;font-size:13px}
+.cft th{position:sticky;top:0;text-align:left;font:600 11.5px var(--f-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.cft td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cft tbody tr:hover{background:var(--accent-soft)}
+.cft .c0{width:38px;padding-right:0}
+.cft .cfa{white-space:nowrap;text-align:right}
+.cft .cfa .btn{margin-left:6px}
+.cfb{display:inline-block;min-width:44px;text-align:center;border-radius:5px;padding:2px 8px;font:700 11.5px var(--f-body);color:var(--muted);background:transparent}
+.cfb.ok{background:#C6EFCE;color:#006100}
+.cfb.no{background:#FFC7CE;color:#9C0006}
+#cfm{position:fixed;inset:0;z-index:250;display:grid;place-items:center;background:rgba(9,30,66,.5);padding:16px}
+.cfbox{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(920px,100%);max-height:min(94vh,900px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.cfhd{display:flex;align-items:center;gap:10px;padding:16px 20px 6px}
+.cfhd h3{margin:0;font:600 16px var(--f-head)}
+.cfbody{overflow:auto;padding:6px 20px 10px;min-height:0}
+.cfinfo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.cft2{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+.cfh{display:flex;align-items:baseline;gap:10px;padding:8px 12px;background:var(--accent-soft)}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+.cfc{padding:8px 12px 10px;border-top:1px solid var(--line);border-right:1px solid var(--line);min-width:0}
+.cfl{font:600 12px var(--f-body);min-height:30px;display:flex;align-items:flex-end}
+.cfs{font-size:11.5px;color:var(--muted);margin:2px 0 6px}
+.cfi{display:flex;align-items:center;gap:8px}
+.cfi input{width:64px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--surface);color:var(--ink);font:600 13px var(--f-body);font-variant-numeric:tabular-nums}
+.cfi input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cfi input:disabled{opacity:.7}
+.cfft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.cfft .sp{flex:1 1 0}
+@media (max-width:760px){.cfinfo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -371,6 +408,7 @@ th[data-k="sms"] .si{display:none}
     </section>
     <section id="p-pend" class="hid"></section>
     <section id="p-mail" class="hid"></section>
+    <section id="p-cf" class="hid"></section>
   </main>
 </div>
 <div id="bulk" role="toolbar" aria-label="Selected rows"></div>
@@ -379,11 +417,12 @@ th[data-k="sms"] .si{display:none}
 <div id="pop" class="hid"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sm" hidden><div class="smbox" role="dialog" aria-modal="true" aria-labelledby="smt"><div class="smhd"><h3 id="smt">Edit SMS</h3><p>Change anything below, then export. Changes apply to the Word files only. Your LD data stays as it is.</p></div><div class="smbody" id="smbody"></div><div class="smft"><button class="ghost" id="smno" type="button">Cancel</button><button class="btn" id="smgo" type="button">Export Word file</button></div></div></div>
-<div id="xm" hidden><div class="xbox" role="dialog" aria-modal="true" aria-labelledby="xmt"><h3 id="xmt">Import Excel</h3><p id="xmp"></p><div class="xact"><button class="btn sec" id="xadd" type="button">Add to existing data</button><button class="btn" id="xrep" type="button">Replace all data</button><button class="ghost" id="xno" type="button">Cancel</button></div></div></div>
+<div id="cfm" hidden><div class="cfbox" role="dialog" aria-modal="true" aria-labelledby="cft"><div class="cfhd"><h3 id="cft">CF test</h3><span id="cfall2"></span></div><div class="cfbody" id="cfbody"></div><div class="cfft"><button class="ghost" id="cfdel" type="button">Delete</button><span class="sp"></span><button class="ghost" id="cfclose" type="button">Close</button><button class="btn sec" id="cfsave" type="button">Save</button><button class="btn" id="cfpdfone" type="button">Export PDF</button></div></div></div>\n<div id="xm" hidden><div class="xbox" role="dialog" aria-modal="true" aria-labelledby="xmt"><h3 id="xmt">Import Excel</h3><p id="xmp"></p><div class="xact"><button class="btn sec" id="xadd" type="button">Add to existing data</button><button class="btn" id="xrep" type="button">Replace all data</button><button class="ghost" id="xno" type="button">Cancel</button></div></div></div>
 <div id="rob" role="alert" aria-live="assertive"><b>Read-only access:</b> You are currently viewing this app as a Public Visitor. You don't have permission to modify or save data. Please contact Hieen to request editing access.<button type="button" id="robx" aria-label="Dismiss">&#10005;</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -556,7 +595,7 @@ function selSync(){
  const n=sel.size,vs=view.filter(r=>sel.has(r.id)).length,sa=$('#sall');
  if(sa){sa.checked=vs>0&&vs===view.length;sa.indeterminate=vs>0&&vs<view.length}
  const b=$('#bulk');b.classList.toggle('on',n>0);
- if(n)b.innerHTML=`<b>${n} selected</b><button data-bulk="final" type="button">Set final approved</button><button data-bulk="clone" type="button">Clone LD</button><button data-bulk="sms" type="button">Edit SMS</button><button data-bulk="copy" type="button">Copy rows</button><button data-bulk="clear" type="button" aria-label="Clear selection">&#10005;</button>`;
+ if(n)b.innerHTML=`<b>${n} selected</b><button data-bulk="final" type="button">Set final approved</button><button data-bulk="clone" type="button">Clone LD</button><button data-bulk="sms" type="button">Edit SMS</button><button data-bulk="cf" type="button">Create CF</button><button data-bulk="copy" type="button">Copy rows</button><button data-bulk="clear" type="button" aria-label="Clear selection">&#10005;</button>`;
 }
 
 /* ---------- popover ---------- */
@@ -632,6 +671,7 @@ $('#bulk').addEventListener('click',async e=>{
  if(k==='clear'){sel.clear();$$('#grid tr.sel').forEach(t=>{t.classList.remove('sel');t.querySelector('.ck').checked=false});selSync()}
  if(k==='copy'){const rows=D.filter(r=>sel.has(r.id));const tsv=rows.map(r=>COLS.filter(c=>c.k!=='sms').map(c=>String(r[c.k]||'').replace(/\s*\n\s*/g,' ')).join('\t')).join('\n');toast(await copyText(tsv)?`Copied ${rows.length} rows.`:'Copy was blocked by the browser.')}
  if(k==='sms'){smsEdit(D.filter(r=>sel.has(r.id)));return}
+ if(k==='cf'){cfCreate(D.filter(r=>sel.has(r.id)));return}
  if(k==='clone'){const ids=D.filter(r=>sel.has(r.id)).map(r=>r.id);if(ids.length){CT=ids.length;CQ=ids.slice(1);openDrawer(null,ids[0])}}
  if(k==='final')finalMenu(b,null,v=>{if(!canEdit())return;const ids=[...sel],ch=[];ids.forEach(id=>{const r=byId(id);if(r){r.final=v;ch.push(r);patchRow(id,true)}});persist(ch);toast(`${ids.length} rows set to ${v?FSHORT[v]:'No status'}`)});
 });
@@ -772,8 +812,8 @@ function renderMailBody(){
 const set_any=()=>D.some(r=>r.awb1||r.awb2||r.awb3);
 
 /* ---------- shell ---------- */
-const VIEWS={data:['LD Data Source'],pending:['LD Pending'],mail:['Send Mail']};
-const ALLOWED=()=>ROLE==='editor'?['data','pending','mail']:['data','pending'];
+const VIEWS={data:['LD Data Source'],pending:['LD Pending'],mail:['Send Mail'],cf:['CF']};
+const ALLOWED=()=>ROLE==='editor'?['data','pending','mail','cf']:['data','pending'];
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]&&ALLOWED().includes(h)?h:'data'};
 function measureTop(){const tb=$('#topbar');if(tb.classList.contains('min'))return;tb.style.setProperty('--tbh',$('.tb-full',tb).offsetHeight+'px')}
 function updTop(){const v=cur(),y=v==='data'?$('#tw').scrollTop:v==='pending'?$('#p-pend').scrollTop:scrollY,tb=$('#topbar'),was=tb.classList.contains('min'),next=was?y>6:y>48;if(next!==was){if(next)measureTop();tb.classList.toggle('min',next);tb.classList.remove('peek')}}
@@ -789,11 +829,11 @@ function updNav(){
 }
 function route(){
  const v=cur();updNav();
- $('#p-data').classList.toggle('hid',v!=='data');$('#p-pend').classList.toggle('hid',v!=='pending');$('#p-mail').classList.toggle('hid',v!=='mail');
+ $('#p-data').classList.toggle('hid',v!=='data');$('#p-pend').classList.toggle('hid',v!=='pending');$('#p-mail').classList.toggle('hid',v!=='mail');$('#p-cf').classList.toggle('hid',v!=='cf');
  document.body.classList.toggle('lock',v==='data'||v==='pending');
  if(v==='pending'&&lastV!=='pending'){Object.keys(PS).forEach(k=>delete PS[k]);pQ='';pDays='';$('#p-pend').dataset.built='';$('#p-pend').scrollTop=0}
  lastV=v;
- if(v==='pending')renderPending();if(v==='mail')renderMail();
+ if(v==='pending')renderPending();if(v==='mail')renderMail();if(v==='cf')renderCF();
  requestAnimationFrame(()=>{setCW();measureTop();updTop()});
 }
 addEventListener('hashchange',route);addEventListener('resize',()=>{setCW();measureTop()});
@@ -995,6 +1035,179 @@ $('#smgo').onclick=async()=>{
 const SMS_ICO='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9.5 14.5 2.5 2.5 2.5-2.5"/></svg>';
 function smsBtn(r){const f=smsForm(r);return `<button class="smsb" data-act="sms" type="button"${f?'':' disabled'} title="${f?'Export the '+f+' submission form (Word)':'Set the CC type (SOLID, HEATHER or PRINT) first'}">${SMS_ICO}<span>Export SMS</span></button>`}
 
+/* ---------- CF: colorfastness tests (saved with the LD data, exported to PDF) ---------- */
+const CFW=[['Acetate',3],['Cotton',3],['Nylon',3],['Polyester',3],['Acrylic',3],['Wool',3]];
+const CFT=[
+ {k:'lau',name:'Colorfastness to Laundering',m:'AATCC 61 - 2A',hdr:1,p:[['Staining on Multifiber Stripe',4]].concat(CFW)},
+ {k:'wat',name:'Colorfastness to Water',m:'AATCC 107',hdr:1,p:[['Change in shade',4]].concat(CFW)},
+ {k:'per',name:'Colorfastness to Perspiration',m:'ISO 105 E04',hdr:1,p:[['Change in shade',4]].concat(CFW)},
+ {k:'cro',name:'CF to Crocking',m:'AATCC 8/116',hdr:1,p:[['Dry',4],['Wet',3]]},
+ {k:'lig',name:'Colorfastness to Light',m:'AATCC 16.3',hdr:0,p:[['Light',4]]}
+];
+let CFS=[],CFQ='',CFSEL=new Set(),CFD=null,CFDIRTY=false,CFARM=0,CFDEL=0;
+const cfDef=()=>{const v={};CFT.forEach(t=>t.p.forEach((p,i)=>{v[t.k+i]=4.5}));return v};
+const cfNum=x=>x===''||x==null||isNaN(+x)?null:+x;
+const cfRes=(rec,t,i)=>{const x=cfNum(rec.v[t.k+i]);return x===null?'':x>=t.p[i][1]?'PASS':'FAIL'};
+function cfAll(rec){let any=false,bad=false;CFT.forEach(t=>t.p.forEach((p,i)=>{const r=cfRes(rec,t,i);if(r)any=true;if(r==='FAIL')bad=true}));return !any?'':bad?'FAIL':'PASS'}
+const cfBadge=r=>r?`<span class="cfb ${r==='PASS'?'ok':'no'}">${r}</span>`:'<span class="cfb">-</span>';
+const cfById=id=>CFS.find(c=>c.id===id);
+async function cfPersist(recs,delIds){
+ if(!FB_ON)return true;
+ const u={};recs.forEach(r=>{u['cf.'+r.id]=r});(delIds||[]).forEach(id=>{u['cf.'+id]=firebase.firestore.FieldValue.delete()});
+ try{await FBD.doc('ld/main').update(u);return true}
+ catch(e){if(e&&e.code==='permission-denied')await denied();else toast('Could not save. Check your connection and try again.',true);return false}
+}
+async function cfCreate(rows){
+ if(!canEdit())return;
+ if(!rows.length)return;
+ const made=[];let skip=0;
+ rows.forEach(r=>{
+  if(CFS.some(c=>c.ldId===r.id)){skip++;return}
+  made.push({id:newId(),ldId:r.id,season:String(r.season||'').trim(),collection:String(r.collection||'').trim(),item:String(r.article||'').trim(),color:String(r.color||'').trim(),ld:String(r.sik||'').trim(),created:TODAY,v:cfDef()});
+ });
+ if(!made.length){toast(skip===1?'This row already has a CF test. Find it in the CF tab.':'These rows already have CF tests. Find them in the CF tab.',true);return}
+ const ok=await cfPersist(made);if(!ok)return;
+ CFS=made.concat(CFS);
+ sel.clear();$$('#grid tr.sel').forEach(t=>{t.classList.remove('sel');const c=t.querySelector('.ck');if(c)c.checked=false});selSync();
+ CFQ='';CFSEL=new Set();location.hash='#cf';
+ if(location.hash==='#cf')route();
+ if(made.length===1)cfOpen(made[0].id);
+ toast('Created '+made.length+' CF test'+(made.length>1?'s':'')+(skip?' ('+skip+' skipped, already exist)':'')+'. Values start at 4.5, change what differs.');
+}
+function cfRows(){
+ const q=CFQ.trim().toLowerCase();
+ return CFS.filter(c=>!q||[c.season,c.collection,c.item,c.color,c.ld].join(' ').toLowerCase().includes(q))
+  .sort((a,b)=>String(b.created||'').localeCompare(String(a.created||''))||String(a.item).localeCompare(String(b.item)));
+}
+function renderCF(){
+ const sec=$('#p-cf');
+ if(!sec.dataset.built){
+  sec.dataset.built=1;
+  sec.innerHTML=`<div class="sec-head"><h2>CF tests</h2><p>Colorfastness tests created from LD Data Source (tick rows, then Create CF). Search by item to find past tests.</p></div>
+  <div class="card cfcard"><div class="cftool"><input id="cfq" type="search" placeholder="Search item, color, LD#, collection" autocomplete="off" aria-label="Search CF tests"><span class="cfn muted small" id="cfn"></span><span class="sp"></span><button class="btn" id="cfpdf" type="button">Export PDF</button></div><div class="cfwrap" id="cflist"></div></div>`;
+  $('#cfq').addEventListener('input',e=>{CFQ=e.target.value;cfList()});
+  $('#cfpdf').onclick=()=>cfExport([...CFSEL].map(cfById).filter(Boolean));
+  $('#cflist').addEventListener('click',e=>{
+   const ck=e.target.closest('.cfck');
+   if(ck){const id=ck.dataset.id;if(ck.checked)CFSEL.add(id);else CFSEL.delete(id);cfSync();return}
+   if(e.target.closest('#cfall')){const on=e.target.closest('#cfall').checked;cfRows().forEach(c=>on?CFSEL.add(c.id):CFSEL.delete(c.id));cfList();return}
+   const b=e.target.closest('[data-cfa]');if(!b)return;
+   const id=b.dataset.id;
+   if(b.dataset.cfa==='edit')cfOpen(id);
+   if(b.dataset.cfa==='pdf'){const c=cfById(id);if(c)cfExport([c])}
+  });
+ }
+ cfList();
+}
+function cfSync(){const n=CFSEL.size;const b=$('#cfpdf');if(b){b.disabled=!n;b.textContent=n>1?'Export '+n+' PDFs (.zip)':'Export PDF'}const a=$('#cfall');if(a){const rs=cfRows();a.checked=!!rs.length&&rs.every(c=>CFSEL.has(c.id))}}
+function cfRefresh(){if($('#p-cf').dataset.built)cfList()}
+function cfList(){
+ const rs=cfRows(),box=$('#cflist');if(!box)return;
+ [...CFSEL].forEach(id=>{if(!cfById(id))CFSEL.delete(id)});
+ $('#cfn').textContent=rs.length===CFS.length?CFS.length+' CF test'+(CFS.length===1?'':'s'):rs.length+' of '+CFS.length;
+ if(!rs.length){box.innerHTML=`<div class="empty"><b>${CFS.length?'No CF test matches this search':'No CF tests yet'}</b>${CFS.length?'Try another item, color or LD#.':'Go to LD Data Source, tick the rows you need and choose Create CF.'}</div>`;cfSync();return}
+ box.innerHTML=`<table class="cft"><thead><tr><th class="c0"><input type="checkbox" class="ck" id="cfall" aria-label="Select all"></th><th>Season</th><th>Collection</th><th>Item</th><th>Color</th><th>LD#</th><th>Result</th><th>Created</th><th></th></tr></thead><tbody>${rs.map(c=>`<tr><td class="c0"><input type="checkbox" class="ck cfck" data-id="${esc(c.id)}"${CFSEL.has(c.id)?' checked':''} aria-label="Select"></td><td>${esc(c.season)}</td><td>${esc(c.collection)}</td><td class="code">${esc(c.item)}</td><td>${esc(c.color)}</td><td class="code">${esc(c.ld)}</td><td>${cfBadge(cfAll(c))}</td><td>${esc(mdy(c.created))}</td><td class="cfa"><button class="btn sec sm" data-cfa="edit" data-id="${esc(c.id)}" type="button">${ROLE==='editor'?'Edit':'Open'}</button><button class="btn sec sm" data-cfa="pdf" data-id="${esc(c.id)}" type="button">PDF</button></td></tr>`).join('')}</tbody></table>`;
+ cfSync();
+}
+/* ----- the form ----- */
+function cfOpen(id){
+ const c=cfById(id);if(!c)return;
+ CFD=JSON.parse(JSON.stringify(c));CFDIRTY=false;CFARM=0;CFDEL=0;
+ $('#cfbody').innerHTML=`<div class="cfinfo">${[['season','Season'],['collection','Collection'],['item','Item'],['color','Color'],['ld','LD#']].map(([k,l])=>`<label class="smf2"><span>${l}</span><input data-f="${k}" value="${esc(CFD[k])}" autocomplete="off"></label>`).join('')}</div>`
+  +CFT.map(t=>`<div class="cft2"><div class="cfh"><b>${t.name}</b><span class="muted small">${t.m}</span></div><div class="cfg">${t.p.map((p,i)=>`<div class="cfc"><div class="cfl">${p[0]}</div><div class="cfs">Standard ${p[1].toFixed(1)}</div><div class="cfi"><input type="number" inputmode="decimal" step="0.5" min="0" max="5" data-v="${t.k}${i}" value="${esc(CFD.v[t.k+i]===''||CFD.v[t.k+i]==null?'':CFD.v[t.k+i])}" aria-label="${t.name} ${p[0]}"><span class="cfr" data-r="${t.k}${i}">${cfBadge(cfRes(CFD,t,i))}</span></div></div>`).join('')}</div></div>`).join('');
+ $('#cfall2').innerHTML=cfBadge(cfAll(CFD));
+ const ro=ROLE!=='editor';
+ $('#cfsave').hidden=ro;$('#cfdel').hidden=ro;
+ $$('#cfbody input').forEach(i=>{i.disabled=ro});
+ $('#cfclose').textContent='Close';$('#cfdel').textContent='Delete';
+ $('#cft').textContent='CF test';
+ $('#cfm').hidden=false;
+}
+function cfClose(force){
+ if(!$('#cfm').hidden&&CFDIRTY&&!force&&!CFARM){CFARM=1;$('#cfclose').textContent='Discard changes?';return}
+ $('#cfm').hidden=true;CFD=null;CFDIRTY=false;
+}
+async function cfSave(){
+ if(!CFD||!canEdit())return false;
+ CFD.item=String(CFD.item||'').trim();
+ if(!(await cfPersist([CFD])))return false;
+ const i=CFS.findIndex(c=>c.id===CFD.id);if(i>=0)CFS[i]=JSON.parse(JSON.stringify(CFD));
+ CFDIRTY=false;CFARM=0;cfRefresh();return true;
+}
+$('#cfbody').addEventListener('input',e=>{
+ const t=e.target;if(!CFD)return;
+ if(t.dataset.f){CFD[t.dataset.f]=t.value;CFDIRTY=true;return}
+ if(t.dataset.v){
+  CFD.v[t.dataset.v]=t.value;CFDIRTY=true;
+  const tt=CFT.find(x=>t.dataset.v.startsWith(x.k)),i=+t.dataset.v.slice(tt.k.length);
+  $('[data-r="'+t.dataset.v+'"]',$('#cfbody')).innerHTML=cfBadge(cfRes(CFD,tt,i));$('#cfall2').innerHTML=cfBadge(cfAll(CFD));
+ }
+});
+$('#cfsave').onclick=async()=>{if(await cfSave())toast('CF saved.')};
+$('#cfclose').onclick=()=>cfClose();
+$('#cfm').addEventListener('pointerdown',e=>{if(e.target.id==='cfm')cfClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cfm').hidden)cfClose()});
+$('#cfdel').onclick=async()=>{
+ if(!CFD||!canEdit())return;
+ if(!CFDEL){CFDEL=1;$('#cfdel').textContent='Click again to delete';return}
+ const id=CFD.id;if(!(await cfPersist([],[id])))return;
+ CFS=CFS.filter(c=>c.id!==id);CFSEL.delete(id);cfClose(true);cfRefresh();toast('CF deleted.');
+};
+$('#cfpdfone').onclick=async()=>{if(!CFD)return;if(ROLE==='editor'&&CFDIRTY&&!(await cfSave()))return;await cfExport([JSON.parse(JSON.stringify(CFD))])};
+/* ----- PDF ----- */
+const cfName=c=>('CF '+c.item+' - '+c.color).replace(/[^A-Za-z0-9 ._-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120).trim()+'.pdf';
+function cfDraw(rec){
+ const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ const L=14,W=269,LB=22,GW=(W-LB)/7;
+ doc.setLineWidth(.2);doc.setDrawColor(0,0,0);
+ const BL=[180,198,231],LI=[217,225,242],YE=[255,230,153];
+ const cell=(x,y,w,h,txt,o)=>{
+  o=o||{};
+  if(o.fill){doc.setFillColor(o.fill[0],o.fill[1],o.fill[2]);doc.rect(x,y,w,h,'FD')}else doc.rect(x,y,w,h,'S');
+  if(txt===''||txt==null)return;
+  const s=o.s||8;doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(s);const c=o.c||[0,0,0];doc.setTextColor(c[0],c[1],c[2]);
+  const ln=doc.splitTextToSize(String(txt),w-2),lh=s*0.3528*1.18,y0=y+(h-ln.length*lh)/2+lh*0.76;
+  ln.forEach((l,i)=>doc.text(l,x+w/2,y0+i*lh,{align:'center'}));
+ };
+ doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(0,0,0);doc.text('COLORFASTNESS REPORT',148.5,18,{align:'center'});
+ let y=22;
+ const iw=[26,52,52,62,40],ih=[['Season',rec.season],['Collection',rec.collection],['Item',rec.item],['Color',rec.color],['LD#',rec.ld]];
+ let x=L;ih.forEach((a,i)=>{cell(x,y,iw[i],5.5,a[0],{fill:YE,b:1,s:8});cell(x,y+5.5,iw[i],9,a[1],{s:8});x+=iw[i]});
+ y+=14.5+5;
+ CFT.forEach(t=>{
+  const n=t.p.length,tw=n*GW,title=t.name+' ('+t.m+')';
+  const tl=doc.splitTextToSize(title,tw-2).length,h1=Math.max(6,tl*3.5+2.4),h2=t.hdr?7:0;
+  cell(L,y,LB,h1+h2,'TEST',{fill:BL,b:1,s:8});
+  cell(L+LB,y,tw,h1,title,{fill:BL,b:1,s:8});
+  if(t.hdr)t.p.forEach((p,i)=>cell(L+LB+i*GW,y+h1,GW,h2,p[0],{fill:BL,b:1,s:8}));
+  const ys=y+h1+h2;
+  cell(L,ys,LB,5.5,'Standard',{fill:LI,b:1});cell(L+LB,ys,tw,5.5,'',{fill:LI});
+  t.p.forEach((p,i)=>cell(L+LB+i*GW,ys,GW,5.5,p[1].toFixed(1),{fill:LI,s:8}));
+  const ye=ys+5.5;
+  cell(L,ye,LB,6.5,'Samil Est',{fill:LI,b:1});
+  t.p.forEach((p,i)=>{
+   const gx=L+LB+i*GW,r=cfRes(rec,t,i),v=cfNum(rec.v[t.k+i]);
+   cell(gx,ye,GW/2,6.5,v===null?'':String(v),{s:8});
+   cell(gx+GW/2,ye,GW/2,6.5,r,r==='PASS'?{fill:[198,239,206],c:[0,97,0],s:8}:r==='FAIL'?{fill:[255,199,206],c:[156,0,6],s:8}:{s:8});
+  });
+  y=ye+6.5+3.2;
+ });
+ doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(0,0,0);doc.text('SAMIL VINA CO.,LTD',148.5,Math.min(y+7,203),{align:'center'});
+ return doc;
+}
+async function cfExport(list){
+ if(!list.length)return;
+ if(typeof jspdf==='undefined'||!window.jspdf||!window.jspdf.jsPDF){toast('The PDF library did not load. Check your connection and reload.',true);return}
+ try{
+  if(list.length===1){smsSave(new Blob([cfDraw(list[0]).output('arraybuffer')],{type:'application/pdf'}),cfName(list[0]));toast('Exported CF form.');return}
+  if(typeof JSZip==='undefined'){toast('The ZIP library did not load. Check your connection and reload.',true);return}
+  const zip=new JSZip(),used={};
+  list.forEach(c=>{let n=cfName(c);if(used[n]){let k=2,b=n.replace(/\.pdf$/,'');while(used[b+' ('+k+').pdf'])k++;n=b+' ('+k+').pdf'}used[n]=1;zip.file(n,cfDraw(c).output('arraybuffer'))});
+  smsSave(new Blob([await zip.generateAsync({type:'uint8array',compression:'STORE'})],{type:'application/zip'}),'CF_'+TODAY+'.zip');
+  toast('Exported '+list.length+' CF forms.');
+ }catch(e){toast('Could not build the PDF. Try again.',true)}
+}
+
 /* ---------- accounts, roles and live data ---------- */
 function applyRole(){
  const chip=$('#rolechip'),note=$('#srcnote'),btn=$('#authbtn'),em=USER&&USER.email?USER.email:'';
@@ -1042,9 +1255,9 @@ function subscribe(){
   if(!snap.exists){D=[];EMPTYDB=true;LOADED=true;buildHead();renderEmptyDb();route();return}
   const first=!LOADED||EMPTYDB;EMPTYDB=false;
   const rows=Object.values((snap.data()||{}).rows||{}).sort((a,b)=>(a.ord??0)-(b.ord??0));
-  D=rows;LOADED=true;
+  D=rows;LOADED=true;CFS=Object.values((snap.data()||{}).cf||{});
   if(first){sel.clear();open.clear();PDONE=new Set();ETAM={};buildHead();draw();setCW();route()}
-  else{draw();renderPendingIf();if(cur()==='mail')renderMail()}
+  else{draw();renderPendingIf();if(cur()==='mail')renderMail();cfRefresh()}
  },err=>{clearTimeout(to);if(!LOADED)staticFallback()});
 }
 function initFB(){
